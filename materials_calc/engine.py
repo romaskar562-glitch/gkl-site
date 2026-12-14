@@ -52,9 +52,10 @@ def interior_axes(length_mm: float, step: int = STEP_MM) -> list[float]:
 
 
 def hanger_count(span_mm: float) -> int:
-    if span_mm <= HANGER_STEP_MM:
-        return 1
-    return int((span_mm - 1) // HANGER_STEP_MM)
+    """Подвесы на один прогон: шаг не больше 1 м, крайний — не дальше 1 м от стены."""
+    if span_mm <= 0:
+        return 0
+    return max(1, int(math.ceil(span_mm / HANGER_STEP_MM) - 1))
 
 
 def sheet_count_layout(width_mm: float, depth_mm: float, layers: int = LAYERS) -> int:

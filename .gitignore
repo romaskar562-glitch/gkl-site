@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Локальные результаты калькулятора материалов
+sketchup-out/
+
+# Временные и служебные файлы
+*.log
+*.tmp
+*.bak
+~$*
+
+# ОС и редакторы
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -137,7 +137,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = unquote(urlparse(self.path).path)
         if path in ("/", ""):
-            path = "/материалы-по-проекту.html"
+            # Главная сайта. Страница расчёта материалов открывается по своему адресу.
+            path = "/index.html"
         target = (ROOT / path.lstrip("/")).resolve()
         if not str(target).startswith(str(ROOT)) or not target.is_file():
             self._json(404, {"error": "Файл не найден."})
