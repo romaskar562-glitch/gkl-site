@@ -38,12 +38,12 @@
       <label class="file">Загрузить PDF<input id="file" type="file" accept="application/pdf,.pdf" hidden></label>
       <span id="file-name" class="muted">Файл ещё не выбран</span>
     </div>
-    <p id="status" class="muted">Калькулятор открывается через локальную программу на этом компьютере: она читает PDF и передаёт каркас в SketchUp.</p>
+    <p id="status" class="muted">Загрузите PDF-дизайн-проект — калькулятор прочитает подписанные площади и посчитает материалы.</p>
   </div>
   <section id="pages"></section>
   <div class="panel row">
     <button id="square" type="button" class="secondary">Подставить квадрат той же площади</button>
-    <button id="calc" type="button">Рассчитать стоимость работ</button>
+    <button id="calc" type="button">Рассчитать материалы</button>
     <label class="muted"><input id="sketchup" type="checkbox" checked> Собрать каркас в SketchUp</label>
   </div>
   <section id="result"></section>
@@ -55,6 +55,12 @@ const resultNode = document.getElementById("result");
 let pageData = [];
 
 function setStatus(text) { statusNode.textContent = text; }
+
+const sketchupBox = document.getElementById("sketchup");
+if (sketchupBox && !["localhost", "127.0.0.1"].includes(location.hostname) && location.protocol !== "file:") {
+  sketchupBox.checked = false;
+  sketchupBox.closest("label").hidden = true;
+}
 
 document.getElementById("file").addEventListener("change", async (event) => {
   const file = event.target.files[0];
@@ -72,7 +78,7 @@ document.getElementById("file").addEventListener("change", async (event) => {
       ? "Листы, где встречается потолок или теневой шов: " + hinted.join(", ") + ". Снимите галочки с реечных и прочих не-ГКЛ зон. Для каркаса нужны ширина и длина."
       : "Площади собраны. Отметьте зоны ГКЛ и укажите ширину с длиной.");
   } catch (error) {
-    setStatus(error.message + " Запустите файл «ОТКРЫТЬ КАЛЬКУЛЯТОР МАТЕРИАЛОВ» в папке готового сайта.");
+    setStatus(error.message + " Обновите страницу и попробуйте ещё раз.");
   }
 });
 
@@ -154,7 +160,7 @@ function drawResult(data) {
   resultNode.innerHTML = `<h2>Предварительная ведомость материалов</h2>
     <div class="panel"><ul>${assumptions}</ul><p class="warn">${warnings.join("<br>")}</p></div>
     <table><thead><tr><th>Материал</th><th>Чистая потребность</th><th>К заказу</th><th></th><th>Как считалось</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted">Отправка файла Георгию в Telegram включится после создания бота. Сейчас ведомость остаётся на этом компьютере.</p>`;
+    <p class="muted">Ведомость предварительная: перед закупкой её проверяет прораб. Результат не сохраняется на сайте — сохраните его себе.</p>`;
 }
 </script>
 </body>

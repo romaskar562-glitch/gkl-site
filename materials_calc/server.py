@@ -18,7 +18,7 @@ import uuid
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 from pypdf import PdfReader
 
@@ -191,7 +191,7 @@ def telegram_keyboard() -> dict:
     return {
         "inline_keyboard": [
             [
-                {"text": "Калькулятор ПДФ", "url": f"{SITE_URL}/calc"},
+                {"text": "Калькулятор ПДФ", "url": f"{SITE_URL}/calculator"},
                 {"text": "Сайт ГКЛ Премиум", "url": f"{SITE_URL}/"},
             ]
         ]
@@ -435,6 +435,13 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlparse(self.path).path)
         if path == "/health":
             self._json(200, {"status": "ok"})
+            return
+        if path == "/calculator":
+            # Короткий адрес калькулятора материалов по проекту.
+            self.send_response(302)
+            self.send_header("Location", "/" + quote("материалы-по-проекту.html"))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
             return
         if path == "/calc":
             page = ROOT / "calc.html"
