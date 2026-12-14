@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 import urllib.request
+import uuid
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -59,7 +60,7 @@ TELEGRAM_SHORT_DESCRIPTION = (
     "Монтаж ГКЛ и малярные работы в Нижнем Новгороде. Калькулятор стоимости по PDF-проекту."
 )
 TELEGRAM_WELCOME_PHOTO = f"{SITE_URL}/images/bot-welcome.jpg"
-TELEGRAM_AVATAR_PHOTO = f"{SITE_URL}/images/bot-avatar.jpg"
+TELEGRAM_AVATAR_FILE = ROOT / "images" / "bot-avatar.jpg"
 
 
 def read_pdf(data: bytes) -> dict:
@@ -201,13 +202,42 @@ def setup_telegram() -> None:
         ),
         ("setMyDescription", {"description": TELEGRAM_WELCOME_TEXT}),
         ("setMyShortDescription", {"short_description": TELEGRAM_SHORT_DESCRIPTION}),
-        ("setMyProfilePhoto", {"photo": {"type": "static", "photo": TELEGRAM_AVATAR_PHOTO}}),
     ]
     for method, payload in calls:
         try:
             telegram_call(method, payload)
         except Exception as error:
             sys.stderr.write(f"Telegram {method}: {type(error).__name__}\n")
+    try:
+        set_telegram_avatar()
+    except Exception as error:
+        sys.stderr.write(f"Telegram setMyProfilePhoto: {type(error).__name__}\n")
+
+
+def set_telegram_avatar() -> None:
+    """Ставит аватар бота. Telegram принимает его только загрузкой файла (attach://), не по ссылке."""
+    if not TELEGRAM_TOKEN or not TELEGRAM_AVATAR_FILE.is_file():
+        return
+    boundary = "----GklBot" + uuid.uuid4().hex
+    field = json.dumps({"type": "static", "photo": "attach://avatar"})
+    body = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="photo"\r\n\r\n{field}\r\n'.encode("utf-8")
+        + (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="avatar"; '
+            'filename="bot-avatar.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'
+        ).encode("utf-8")
+        + TELEGRAM_AVATAR_FILE.read_bytes()
+        + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    )
+    request = urllib.request.Request(
+        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/setMyProfilePhoto",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    if not data.get("ok"):
+        raise RuntimeError("Telegram setMyProfilePhoto")
 
 
 def sketchup_running() -> bool:
