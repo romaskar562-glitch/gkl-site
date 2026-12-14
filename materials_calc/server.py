@@ -142,11 +142,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
-    def _send(self, code: int, payload: bytes, content_type: str) -> None:
+    def _send(self, code: int, payload: bytes, content_type: str, cache_control: str = "no-store") -> None:
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(payload)
 
@@ -168,7 +169,8 @@ class Handler(BaseHTTPRequestHandler):
         kind = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if kind.startswith("text/") or kind in ("application/javascript", "image/svg+xml"):
             kind += "; charset=utf-8"
-        self._send(200, target.read_bytes(), kind)
+        cache_control = "no-store" if target.suffix in (".html", "") else "public, max-age=86400"
+        self._send(200, target.read_bytes(), kind, cache_control)
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
