@@ -49,6 +49,17 @@ SITE_URL = os.environ.get("SITE_URL", "https://gkl-site-w3kn.onrender.com").rstr
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_SECRET = hashlib.sha256(TELEGRAM_TOKEN.encode()).hexdigest()[:40] if TELEGRAM_TOKEN else ""
 BOT_USERNAME: dict[str, str | None] = {"value": None}
+CALCULATOR_URL = os.environ.get("CALCULATOR_URL", f"{SITE_URL}/#calculator").strip()
+TELEGRAM_WELCOME_TEXT = (
+    "Здравствуйте! Это бот ГКЛ Премиум — монтаж ГКЛ и малярные работы в Нижнем Новгороде.\n\n"
+    "Предлагаем вам поучаствовать в тесте нашего калькулятора стоимости работ и материалов "
+    "по PDF-дизайн-проекту. Результат можно обсудить в чате."
+)
+TELEGRAM_SHORT_DESCRIPTION = (
+    "Монтаж ГКЛ и малярные работы в Нижнем Новгороде. Калькулятор стоимости по PDF-проекту."
+)
+TELEGRAM_WELCOME_PHOTO = f"{SITE_URL}/images/bot-welcome.jpg"
+TELEGRAM_AVATAR_PHOTO = f"{SITE_URL}/images/bot-avatar.jpg"
 
 
 def read_pdf(data: bytes) -> dict:
@@ -133,43 +144,52 @@ def telegram_keyboard() -> dict:
         "inline_keyboard": [
             [
                 {"text": "Перейти на сайт", "url": f"{SITE_URL}/"},
-                {"text": "Калькулятор", "url": f"{SITE_URL}/#calculator"},
+                {"text": "Калькулятор", "url": CALCULATOR_URL},
             ]
         ]
     }
 
 
-def telegram_reply(chat_id) -> None:
+def telegram_reply(chat_id, text: str = "") -> None:
     if not chat_id:
+        return
+    command = text.strip().split(maxsplit=1)[0].lower() if text.strip() else ""
+    if command in ("", "/start"):
+        telegram_call(
+            "sendPhoto",
+            {
+                "chat_id": chat_id,
+                "photo": TELEGRAM_WELCOME_PHOTO,
+                "caption": TELEGRAM_WELCOME_TEXT,
+                "reply_markup": telegram_keyboard(),
+            },
+        )
         return
     telegram_call(
         "sendMessage",
         {
             "chat_id": chat_id,
-            "text": (
-                "Здравствуйте! Это бот ГКЛ Премиум — монтаж ГКЛ и малярные работы "
-                "в Нижнем Новгороде.\n\nОткройте сайт или сразу перейдите к калькулятору."
-            ),
+            "text": TELEGRAM_WELCOME_TEXT,
             "reply_markup": telegram_keyboard(),
         },
     )
 
 
 def setup_telegram() -> None:
-    """Ставит вебхук и команды бота. Вызывается только на публичном сервере."""
+    """Ставит вебхук, команды, описание и аватар бота. Вызывается только на публичном сервере."""
     if not TELEGRAM_TOKEN:
         return
-    try:
-        telegram_username()
-        telegram_call(
+    telegram_username()
+    calls = [
+        (
             "setWebhook",
             {
                 "url": f"{SITE_URL}/api/telegram/webhook",
                 "secret_token": TELEGRAM_SECRET,
                 "allowed_updates": ["message"],
             },
-        )
-        telegram_call(
+        ),
+        (
             "setMyCommands",
             {
                 "commands": [
@@ -178,9 +198,16 @@ def setup_telegram() -> None:
                     {"command": "calc", "description": "Открыть калькулятор"},
                 ]
             },
-        )
-    except Exception as error:
-        sys.stderr.write(f"Telegram setup: {type(error).__name__}\n")
+        ),
+        ("setMyDescription", {"description": TELEGRAM_WELCOME_TEXT}),
+        ("setMyShortDescription", {"short_description": TELEGRAM_SHORT_DESCRIPTION}),
+        ("setMyProfilePhoto", {"photo": {"type": "static", "photo": TELEGRAM_AVATAR_PHOTO}}),
+    ]
+    for method, payload in calls:
+        try:
+            telegram_call(method, payload)
+        except Exception as error:
+            sys.stderr.write(f"Telegram {method}: {type(error).__name__}\n")
 
 
 def sketchup_running() -> bool:
@@ -280,8 +307,9 @@ class Handler(BaseHTTPRequestHandler):
         self._json(200, {"ok": True})
         message = update.get("message") if isinstance(update, dict) else None
         chat = message.get("chat") if isinstance(message, dict) else None
+        text = message.get("text") if isinstance(message, dict) else ""
         try:
-            telegram_reply(chat.get("id") if isinstance(chat, dict) else None)
+            telegram_reply(chat.get("id") if isinstance(chat, dict) else None, text or "")
         except Exception as error:
             sys.stderr.write(f"Telegram reply: {type(error).__name__}\n")
 
