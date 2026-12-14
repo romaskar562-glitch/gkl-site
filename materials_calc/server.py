@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import io
 import mimetypes
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +29,26 @@ HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT", "8765"))
 MAX_PDF_BYTES = 25 * 1024 * 1024
 MAX_JSON_BYTES = 1024 * 1024
+
+
+def load_dotenv() -> None:
+    """Читает локальный .env (в git не попадает) с токеном бота."""
+    path = ROOT / ".env"
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_dotenv()
+SITE_URL = os.environ.get("SITE_URL", "https://gkl-site-w3kn.onrender.com").rstrip("/")
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_SECRET = hashlib.sha256(TELEGRAM_TOKEN.encode()).hexdigest()[:40] if TELEGRAM_TOKEN else ""
+BOT_USERNAME: dict[str, str | None] = {"value": None}
 
 
 def read_pdf(data: bytes) -> dict:
@@ -78,6 +100,87 @@ def parse_zones(raw_zones: list) -> list[ZoneInput]:
     if not zones:
         raise ValueError("Отметьте хотя бы одну зону и заполните её размеры.")
     return zones
+
+
+def telegram_call(method: str, payload: dict | None = None) -> dict:
+    if not TELEGRAM_TOKEN:
+        raise RuntimeError("Telegram-бот не настроен")
+    request = urllib.request.Request(
+        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{method}",
+        data=json.dumps(payload or {}, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=15) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram API: {data.get('description', 'ошибка')}")
+    return data
+
+
+def telegram_username() -> str | None:
+    if BOT_USERNAME["value"] or not TELEGRAM_TOKEN:
+        return BOT_USERNAME["value"]
+    try:
+        result = telegram_call("getMe").get("result") or {}
+        BOT_USERNAME["value"] = result.get("username")
+    except Exception as error:
+        sys.stderr.write(f"Telegram getMe: {type(error).__name__}\n")
+    return BOT_USERNAME["value"]
+
+
+def telegram_keyboard() -> dict:
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "Перейти на сайт", "url": f"{SITE_URL}/"},
+                {"text": "Калькулятор", "url": f"{SITE_URL}/#calculator"},
+            ]
+        ]
+    }
+
+
+def telegram_reply(chat_id) -> None:
+    if not chat_id:
+        return
+    telegram_call(
+        "sendMessage",
+        {
+            "chat_id": chat_id,
+            "text": (
+                "Здравствуйте! Это бот ГКЛ Премиум — монтаж ГКЛ и малярные работы "
+                "в Нижнем Новгороде.\n\nОткройте сайт или сразу перейдите к калькулятору."
+            ),
+            "reply_markup": telegram_keyboard(),
+        },
+    )
+
+
+def setup_telegram() -> None:
+    """Ставит вебхук и команды бота. Вызывается только на публичном сервере."""
+    if not TELEGRAM_TOKEN:
+        return
+    try:
+        telegram_username()
+        telegram_call(
+            "setWebhook",
+            {
+                "url": f"{SITE_URL}/api/telegram/webhook",
+                "secret_token": TELEGRAM_SECRET,
+                "allowed_updates": ["message"],
+            },
+        )
+        telegram_call(
+            "setMyCommands",
+            {
+                "commands": [
+                    {"command": "start", "description": "Начать и открыть кнопки"},
+                    {"command": "site", "description": "Перейти на сайт"},
+                    {"command": "calc", "description": "Открыть калькулятор"},
+                ]
+            },
+        )
+    except Exception as error:
+        sys.stderr.write(f"Telegram setup: {type(error).__name__}\n")
 
 
 def sketchup_running() -> bool:
@@ -154,6 +257,34 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, code: int, data: dict) -> None:
         self._send(code, json.dumps(data, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
+    def _telegram_webhook(self) -> None:
+        if not TELEGRAM_TOKEN:
+            self._json(404, {"error": "Неизвестный запрос."})
+            return
+        if self.headers.get("X-Telegram-Bot-Api-Secret-Token") != TELEGRAM_SECRET:
+            self._json(403, {"error": "Доступ запрещён."})
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._json(400, {"error": "Некорректная длина запроса."})
+            return
+        if not 0 < length <= MAX_JSON_BYTES:
+            self._json(413 if length > MAX_JSON_BYTES else 400, {"error": "Некорректный запрос."})
+            return
+        try:
+            update = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._json(400, {"error": "Некорректный запрос."})
+            return
+        self._json(200, {"ok": True})
+        message = update.get("message") if isinstance(update, dict) else None
+        chat = message.get("chat") if isinstance(message, dict) else None
+        try:
+            telegram_reply(chat.get("id") if isinstance(chat, dict) else None)
+        except Exception as error:
+            sys.stderr.write(f"Telegram reply: {type(error).__name__}\n")
+
     def do_GET(self) -> None:
         path = unquote(urlparse(self.path).path)
         if path == "/health":
@@ -174,6 +305,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if path == "/api/telegram/webhook":
+            self._telegram_webhook()
+            return
         if path not in ("/api/pdf", "/api/calculate"):
             self._json(404, {"error": "Неизвестный запрос."})
             return
@@ -230,6 +364,9 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     os.chdir(ROOT)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
+    if os.environ.get("PORT") or os.environ.get("RENDER"):
+        # На публичном хостинге сервер сам поднимает вебхук Telegram.
+        setup_telegram()
     url = f"http://127.0.0.1:{PORT}/материалы-по-проекту.html"
     threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     print(url)
