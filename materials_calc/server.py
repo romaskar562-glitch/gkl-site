@@ -54,6 +54,9 @@ BOT_USERNAME: dict[str, str | None] = {"value": None}
 CALCULATOR_URL = os.environ.get(
     "CALCULATOR_URL", "https://gkl-premium-work-calculator.onrender.com/"
 ).strip()
+CALCULATOR_BASE = CALCULATOR_URL.rstrip("/")
+CALC_STATE: dict = {"ready": False, "busy": False, "checked": 0.0}
+CALC_LOCK = threading.Lock()
 TELEGRAM_WELCOME_TEXT = (
     "Здравствуйте! Это бот ГКЛ Премиум — монтаж ГКЛ и малярные работы в Нижнем Новгороде.\n\n"
     "Предлагаем вам поучаствовать в тесте нашего калькулятора стоимости работ и материалов "
@@ -188,7 +191,7 @@ def telegram_keyboard() -> dict:
     return {
         "inline_keyboard": [
             [
-                {"text": "Калькулятор ПДФ", "url": CALCULATOR_URL},
+                {"text": "Калькулятор ПДФ", "url": f"{SITE_URL}/calc"},
                 {"text": "Сайт ГКЛ Премиум", "url": f"{SITE_URL}/"},
             ]
         ]
@@ -272,6 +275,49 @@ def set_telegram_avatar() -> None:
         {"photo": json.dumps({"type": "static", "photo": "attach://avatar"})},
         {"avatar": ("bot-avatar.jpg", "image/jpeg", TELEGRAM_AVATAR_FILE.read_bytes())},
     )
+
+
+def calculator_check() -> bool:
+    try:
+        request = urllib.request.Request(
+            f"{CALCULATOR_BASE}/health", headers={"User-Agent": "GKL-Premium/1.0"}
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            ok = response.status == 200
+    except Exception:
+        ok = False
+    CALC_STATE["ready"] = ok
+    CALC_STATE["checked"] = time.time()
+    return ok
+
+
+def calculator_wake() -> None:
+    """Пингует калькулятор, пока он не проснётся; вызывается в фоне."""
+    try:
+        deadline = time.time() + 180
+        while time.time() < deadline:
+            if calculator_check():
+                return
+            time.sleep(3)
+    finally:
+        with CALC_LOCK:
+            CALC_STATE["busy"] = False
+
+
+def start_calculator_wake() -> None:
+    with CALC_LOCK:
+        if CALC_STATE["busy"]:
+            return
+        CALC_STATE["busy"] = True
+    threading.Thread(target=calculator_wake, daemon=True).start()
+
+
+def calculator_status() -> dict:
+    fresh = time.time() - CALC_STATE["checked"] < 60
+    ready = bool(CALC_STATE["ready"] and fresh)
+    if not ready and not CALC_STATE["busy"]:
+        start_calculator_wake()
+    return {"ready": ready, "busy": CALC_STATE["busy"], "url": CALCULATOR_URL}
 
 
 def sketchup_running() -> bool:
@@ -389,6 +435,16 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlparse(self.path).path)
         if path == "/health":
             self._json(200, {"status": "ok"})
+            return
+        if path == "/calc":
+            page = ROOT / "calc.html"
+            if page.is_file():
+                self._send(200, page.read_bytes(), "text/html; charset=utf-8")
+            else:
+                self._json(404, {"error": "Файл не найден."})
+            return
+        if path == "/api/calc-status":
+            self._json(200, calculator_status())
             return
         if path == "/api/telegram/status":
             if not TELEGRAM_TOKEN or self.headers.get("X-Telegram-Bot-Api-Secret-Token") != TELEGRAM_SECRET:
