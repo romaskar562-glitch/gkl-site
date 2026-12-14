@@ -51,7 +51,9 @@ SITE_URL = os.environ.get("SITE_URL", "https://gkl-site-w3kn.onrender.com").rstr
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_SECRET = hashlib.sha256(TELEGRAM_TOKEN.encode()).hexdigest()[:40] if TELEGRAM_TOKEN else ""
 BOT_USERNAME: dict[str, str | None] = {"value": None}
-CALCULATOR_URL = os.environ.get("CALCULATOR_URL", f"{SITE_URL}/#calculator").strip()
+CALCULATOR_URL = os.environ.get(
+    "CALCULATOR_URL", "https://gkl-premium-work-calculator.onrender.com/"
+).strip()
 TELEGRAM_WELCOME_TEXT = (
     "Здравствуйте! Это бот ГКЛ Премиум — монтаж ГКЛ и малярные работы в Нижнем Новгороде.\n\n"
     "Предлагаем вам поучаствовать в тесте нашего калькулятора стоимости работ и материалов "
@@ -186,8 +188,8 @@ def telegram_keyboard() -> dict:
     return {
         "inline_keyboard": [
             [
-                {"text": "Перейти на сайт", "url": f"{SITE_URL}/"},
-                {"text": "Калькулятор", "url": CALCULATOR_URL},
+                {"text": "Калькулятор ПДФ", "url": CALCULATOR_URL},
+                {"text": "Сайт ГКЛ Премиум", "url": f"{SITE_URL}/"},
             ]
         ]
     }
