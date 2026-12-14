@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gkl-site-w3kn.onrender.com/sitemap.xml

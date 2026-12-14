@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import io
+import mimetypes
 import os
 import subprocess
 import sys
@@ -23,11 +25,12 @@ OUT = ROOT / "sketchup-out"
 SKETCHUP = Path(r"C:\Program Files\SketchUp\SketchUp 2027\SketchUp\SketchUp.exe")
 HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT", "8765"))
+MAX_PDF_BYTES = 25 * 1024 * 1024
+MAX_JSON_BYTES = 1024 * 1024
 
 
 def read_pdf(data: bytes) -> dict:
-    reader = PdfReader(stream := __import__("io").BytesIO(data))
-    del stream
+    reader = PdfReader(io.BytesIO(data))
     pages = []
     for index, page in enumerate(reader.pages, start=1):
         text = page.extract_text() or ""
@@ -38,22 +41,38 @@ def read_pdf(data: bytes) -> dict:
 
 
 def parse_zones(raw_zones: list) -> list[ZoneInput]:
+    if not isinstance(raw_zones, list):
+        raise ValueError("Некорректный список зон.")
     zones = []
     for index, item in enumerate(raw_zones, start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Зона {index}: некорректные данные.")
         if not item.get("include", True):
             continue
-        width = float(item["width_m"])
-        length = float(item["length_m"])
+        try:
+            width = float(item["width_m"])
+            length = float(item["length_m"])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"Зона {index}: укажите длину и ширину в метрах.") from None
         if width <= 0.2 or length <= 0.2 or width > 100 or length > 100:
             raise ValueError(f"Зона {index}: укажите длину и ширину в метрах.")
-        pdf_area = item.get("pdf_area_m2")
+        pdf_area_raw = item.get("pdf_area_m2")
+        try:
+            pdf_area = float(pdf_area_raw) if pdf_area_raw not in (None, "") else None
+        except (TypeError, ValueError):
+            raise ValueError(f"Зона {index}: укажите корректную площадь.") from None
+        page_raw = item.get("page")
+        try:
+            page = int(page_raw) if page_raw else None
+        except (TypeError, ValueError):
+            raise ValueError(f"Зона {index}: некорректный номер листа.") from None
         zones.append(
             ZoneInput(
                 name=str(item.get("name") or f"Зона {index}")[:80],
                 width_m=width,
                 length_m=length,
-                pdf_area_m2=float(pdf_area) if pdf_area not in (None, "") else None,
-                page=int(item["page"]) if item.get("page") else None,
+                pdf_area_m2=pdf_area,
+                page=page,
             )
         )
     if not zones:
@@ -136,57 +155,80 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = unquote(urlparse(self.path).path)
+        if path == "/health":
+            self._json(200, {"status": "ok"})
+            return
         if path in ("/", ""):
             # Главная сайта. Страница расчёта материалов открывается по своему адресу.
             path = "/index.html"
         target = (ROOT / path.lstrip("/")).resolve()
-        if not str(target).startswith(str(ROOT)) or not target.is_file():
+        if not target.is_relative_to(ROOT) or not target.is_file():
             self._json(404, {"error": "Файл не найден."})
             return
-        kind = "text/html; charset=utf-8"
-        if target.suffix == ".js":
-            kind = "text/javascript; charset=utf-8"
-        elif target.suffix == ".css":
-            kind = "text/css; charset=utf-8"
-        elif target.suffix == ".skp":
-            kind = "application/octet-stream"
+        kind = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        if kind.startswith("text/") or kind in ("application/javascript", "image/svg+xml"):
+            kind += "; charset=utf-8"
         self._send(200, target.read_bytes(), kind)
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
-        length = int(self.headers.get("Content-Length", "0"))
+        if path not in ("/api/pdf", "/api/calculate"):
+            self._json(404, {"error": "Неизвестный запрос."})
+            return
+        limit = MAX_PDF_BYTES if path == "/api/pdf" else MAX_JSON_BYTES
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._json(400, {"error": "Некорректная длина запроса."})
+            return
+        if length <= 0:
+            self._json(400, {"error": "Пустой запрос."})
+            return
+        if length > limit:
+            self._json(413, {"error": "Слишком большой запрос."})
+            return
         body = self.rfile.read(length)
         try:
             if path == "/api/pdf":
+                if not body.startswith(b"%PDF-"):
+                    self._json(400, {"error": "Загрузите файл PDF."})
+                    return
                 self._json(200, read_pdf(body))
                 return
-            if path == "/api/calculate":
+            try:
                 data = json.loads(body.decode("utf-8"))
-                zones = [calculate_zone(zone) for zone in parse_zones(data.get("zones") or [])]
-                result = {
-                    "zones": zones,
-                    "totals": combine(zones),
-                    "assumptions": [
-                        "Один уровень, ячейка 400×400 мм, крабы, нониус через 1 м по несущему профилю.",
-                        "Два слоя листа 12,5 мм, формат 1200×2500. Запас 10 % на расходные материалы.",
-                        "Контур зоны — прямоугольник заданных ширины и длины. Кривые, ниши и коммуникации сюда не входят.",
-                        "Перед закупкой ведомость проверяет Георгий.",
-                    ],
-                }
-                if data.get("build_sketchup"):
-                    result["sketchup"] = build_in_sketchup(zones)
-                self._json(200, result)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._json(400, {"error": "Некорректный запрос."})
                 return
-        except Exception as error:
-            self._json(400, {"error": str(error)})
+            if not isinstance(data, dict):
+                self._json(400, {"error": "Некорректный запрос."})
+                return
+            zones = [calculate_zone(zone) for zone in parse_zones(data.get("zones") or [])]
+            result = {
+                "zones": zones,
+                "totals": combine(zones),
+                "assumptions": [
+                    "Один уровень, ячейка 400×400 мм, крабы, нониус через 1 м по несущему профилю.",
+                    "Два слоя листа 12,5 мм, формат 1200×2500. Запас 10 % на расходные материалы.",
+                    "Контур зоны — прямоугольник заданных ширины и длины. Кривые, ниши и коммуникации сюда не входят.",
+                    "Перед закупкой ведомость проверяет Георгий.",
+                ],
+            }
+            if data.get("build_sketchup"):
+                result["sketchup"] = build_in_sketchup(zones)
+            self._json(200, result)
             return
-        self._json(404, {"error": "Неизвестный запрос."})
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
+        except Exception as error:
+            sys.stderr.write(f"Ошибка обработки запроса: {type(error).__name__}\n")
+            self._json(500, {"error": "Не удалось обработать запрос."})
 
 
 def main() -> None:
     os.chdir(ROOT)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    url = f"http://{HOST}:{PORT}/материалы-по-проекту.html"
+    url = f"http://127.0.0.1:{PORT}/материалы-по-проекту.html"
     threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     print(url)
     server.serve_forever()
