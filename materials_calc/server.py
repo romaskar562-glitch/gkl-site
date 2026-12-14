@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 import uuid
 import webbrowser
@@ -59,8 +60,9 @@ TELEGRAM_WELCOME_TEXT = (
 TELEGRAM_SHORT_DESCRIPTION = (
     "Монтаж ГКЛ и малярные работы в Нижнем Новгороде. Калькулятор стоимости по PDF-проекту."
 )
-TELEGRAM_WELCOME_PHOTO = f"{SITE_URL}/images/bot-welcome.jpg"
+TELEGRAM_WELCOME_FILE = ROOT / "images" / "bot-welcome.jpg"
 TELEGRAM_AVATAR_FILE = ROOT / "images" / "bot-avatar.jpg"
+TELEGRAM_STATE: dict = {"chat_id": None, "text": "", "error": "", "updated": ""}
 
 
 def read_pdf(data: bytes) -> dict:
@@ -122,10 +124,50 @@ def telegram_call(method: str, payload: dict | None = None) -> dict:
         data=json.dumps(payload or {}, ensure_ascii=False).encode("utf-8"),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=15) as response:
-        data = json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", "replace")
+        raise RuntimeError(f"Telegram API {method}: {body[:300]}") from None
     if not data.get("ok"):
         raise RuntimeError(f"Telegram API: {data.get('description', 'ошибка')}")
+    return data
+
+
+def telegram_call_file(method: str, fields: dict, files: dict) -> dict:
+    """Запрос к Telegram с загрузкой файлов (multipart/form-data)."""
+    if not TELEGRAM_TOKEN:
+        raise RuntimeError("Telegram-бот не настроен")
+    boundary = "----GklBot" + uuid.uuid4().hex
+    parts: list[bytes] = []
+    for name, value in fields.items():
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8")
+        )
+        parts.append(str(value).encode("utf-8"))
+        parts.append(b"\r\n")
+    for name, (filename, content_type, content) in files.items():
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'
+            f"Content-Type: {content_type}\r\n\r\n".encode("utf-8")
+        )
+        parts.append(content)
+        parts.append(b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+    request = urllib.request.Request(
+        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{method}",
+        data=b"".join(parts),
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", "replace")
+        raise RuntimeError(f"Telegram API {method}: {body[:300]}") from None
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram API {method}: {data.get('description', 'ошибка')}")
     return data
 
 
@@ -156,16 +198,21 @@ def telegram_reply(chat_id, text: str = "") -> None:
         return
     command = text.strip().split(maxsplit=1)[0].lower() if text.strip() else ""
     if command in ("", "/start"):
-        telegram_call(
-            "sendPhoto",
-            {
-                "chat_id": chat_id,
-                "photo": TELEGRAM_WELCOME_PHOTO,
-                "caption": TELEGRAM_WELCOME_TEXT,
-                "reply_markup": telegram_keyboard(),
-            },
-        )
-        return
+        if TELEGRAM_WELCOME_FILE.is_file():
+            try:
+                telegram_call_file(
+                    "sendPhoto",
+                    {
+                        "chat_id": chat_id,
+                        "caption": TELEGRAM_WELCOME_TEXT,
+                        "reply_markup": json.dumps(telegram_keyboard(), ensure_ascii=False),
+                    },
+                    {"photo": ("bot-welcome.jpg", "image/jpeg", TELEGRAM_WELCOME_FILE.read_bytes())},
+                )
+                return
+            except Exception as error:
+                sys.stderr.write(f"Telegram sendPhoto: {type(error).__name__}\n")
+        # Если фото не ушло, присылаем хотя бы текст с кнопками.
     telegram_call(
         "sendMessage",
         {
@@ -218,26 +265,11 @@ def set_telegram_avatar() -> None:
     """Ставит аватар бота. Telegram принимает его только загрузкой файла (attach://), не по ссылке."""
     if not TELEGRAM_TOKEN or not TELEGRAM_AVATAR_FILE.is_file():
         return
-    boundary = "----GklBot" + uuid.uuid4().hex
-    field = json.dumps({"type": "static", "photo": "attach://avatar"})
-    body = (
-        f'--{boundary}\r\nContent-Disposition: form-data; name="photo"\r\n\r\n{field}\r\n'.encode("utf-8")
-        + (
-            f'--{boundary}\r\nContent-Disposition: form-data; name="avatar"; '
-            'filename="bot-avatar.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'
-        ).encode("utf-8")
-        + TELEGRAM_AVATAR_FILE.read_bytes()
-        + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    telegram_call_file(
+        "setMyProfilePhoto",
+        {"photo": json.dumps({"type": "static", "photo": "attach://avatar"})},
+        {"avatar": ("bot-avatar.jpg", "image/jpeg", TELEGRAM_AVATAR_FILE.read_bytes())},
     )
-    request = urllib.request.Request(
-        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/setMyProfilePhoto",
-        data=body,
-        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        data = json.loads(response.read().decode("utf-8"))
-    if not data.get("ok"):
-        raise RuntimeError("Telegram setMyProfilePhoto")
 
 
 def sketchup_running() -> bool:
@@ -338,15 +370,29 @@ class Handler(BaseHTTPRequestHandler):
         message = update.get("message") if isinstance(update, dict) else None
         chat = message.get("chat") if isinstance(message, dict) else None
         text = message.get("text") if isinstance(message, dict) else ""
+        chat_id = chat.get("id") if isinstance(chat, dict) else None
+        TELEGRAM_STATE.update(
+            chat_id=chat_id,
+            text=(text or "")[:80],
+            updated=time.strftime("%Y-%m-%d %H:%M:%S"),
+        )
         try:
-            telegram_reply(chat.get("id") if isinstance(chat, dict) else None, text or "")
+            telegram_reply(chat_id, text or "")
+            TELEGRAM_STATE["error"] = ""
         except Exception as error:
+            TELEGRAM_STATE["error"] = f"{type(error).__name__}: {error}"[:300]
             sys.stderr.write(f"Telegram reply: {type(error).__name__}\n")
 
     def do_GET(self) -> None:
         path = unquote(urlparse(self.path).path)
         if path == "/health":
             self._json(200, {"status": "ok"})
+            return
+        if path == "/api/telegram/status":
+            if not TELEGRAM_TOKEN or self.headers.get("X-Telegram-Bot-Api-Secret-Token") != TELEGRAM_SECRET:
+                self._json(404, {"error": "Файл не найден."})
+                return
+            self._json(200, {"bot": BOT_USERNAME["value"], **TELEGRAM_STATE})
             return
         if path in ("/", ""):
             # Главная сайта. Страница расчёта материалов открывается по своему адресу.
