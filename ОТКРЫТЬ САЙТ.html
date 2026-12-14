@@ -22,8 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS v4 -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- Tailwind CSS v4 (собран локально: npm run css) -->
+  <link rel="stylesheet" href="tailwind.css">
 
   <style>
     :root {
@@ -304,9 +304,9 @@
           <!-- Social Proof Micro line -->
           <div class="flex items-center gap-4 pt-2 text-xs text-slate-400">
             <div class="flex -space-x-2">
-              <img class="w-8 h-8 rounded-full border-2 border-neutral-900 object-cover" src="https://images.pexels.com/photos/14564843/pexels-photo-14564843.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=100&w=100" alt="Инженер">
-              <img class="w-8 h-8 rounded-full border-2 border-neutral-900 object-cover" src="https://images.pexels.com/photos/34952213/pexels-photo-34952213.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=100&w=100" alt="Архитектор">
-              <img class="w-8 h-8 rounded-full border-2 border-neutral-900 object-cover" src="https://images.pexels.com/photos/35052348/pexels-photo-35052348.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=100&w=100" alt="Заказчик">
+<img class="w-8 h-8 rounded-full border-2 border-neutral-900 object-cover" src="images/photo-14564843-100x100.webp" alt="Инженер" width="100" height="100" decoding="async">
+<img class="w-8 h-8 rounded-full border-2 border-neutral-900 object-cover" src="images/photo-34952213-100x100.webp" alt="Архитектор" width="100" height="100" decoding="async">
+<img class="w-8 h-8 rounded-full border-2 border-neutral-900 object-cover" src="images/photo-35052348-100x100.webp" alt="Заказчик" width="100" height="100" decoding="async">
             </div>
             <div>
               <span class="text-white font-medium">Интерьерные решения</span> для жилых и коммерческих пространств.
@@ -321,10 +321,11 @@
           <!-- Decorative Frame -->
           <div class="relative mx-auto rounded-3xl p-2 bg-gradient-to-b from-white/20 via-amber-400/20 to-transparent shadow-2xl">
             <div class="relative rounded-2xl overflow-hidden bg-neutral-950 aspect-[4/5] sm:aspect-[4/4.8]">
-              <img 
-                src="https://images.pexels.com/photos/8082227/pexels-photo-8082227.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=900&w=800" 
+<img 
+                src="images/photo-8082227-800x900.webp" 
                 alt="Премиальная отделка потолков и стен ГКЛ" 
-                class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700">
+                class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700"
+                width="800" height="900" decoding="async" fetchpriority="high">
               
               <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent"></div>
 
@@ -628,11 +629,12 @@
           </div>
 
           <div class="lg:col-span-6 relative rounded-2xl overflow-hidden aspect-[4/3] border border-white/10 shadow-2xl">
-            <img 
+<img 
               id="standardImage" 
-              src="https://images.pexels.com/photos/6473973/pexels-photo-6473973.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=800" 
+              src="images/photo-6473973-800x600.webp" 
               alt="Контроль лазерным уровнем и проявочным светом Lossew" 
-              class="w-full h-full object-cover">
+              class="w-full h-full object-cover"
+              width="800" height="600" loading="lazy" decoding="async">
             <div class="absolute bottom-3 left-3 bg-neutral-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/15 text-[11px] text-slate-200">
               Лазерная инспекция геометрии: отклонение не более 0.5 мм
             </div>
@@ -1012,7 +1014,7 @@
         light: 'Стандартный рассеянный свет',
         control: 'Правило 2 метра (допуск до 2.0 мм)',
         fact: 'Идеален для санузлов, зон кухонных фартуков и технических зон под массивную плитку.',
-        image: 'https://images.pexels.com/photos/8141959/pexels-photo-8141959.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=800'
+        image: 'images/photo-8141959-800x600.webp'
       },
       q2: {
         badge: 'Q2',
@@ -1023,7 +1025,7 @@
         light: 'Обычные люстры и подвесные светильники',
         control: 'Визуальный контроль при фронтальном свете',
         fact: 'При боковом косом свете стыки могут слегка контурироваться, поэтому не рекомендуется под покраску.',
-        image: 'https://images.pexels.com/photos/4458205/pexels-photo-4458205.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=800'
+        image: 'images/photo-4458205-800x600.webp'
       },
       q3: {
         badge: 'Q3',
@@ -1034,7 +1036,7 @@
         light: 'Светодиодные люстры, общее заливающее освещение',
         control: 'Контрольный прожектор под углом 30°',
         fact: 'Подходит для большинства жилых комнат, где нет скрытых припотолочных подсветок скользящего типа.',
-        image: 'https://images.pexels.com/photos/7546230/pexels-photo-7546230.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=800'
+        image: 'images/photo-7546230-800x600.webp'
       },
       q4: {
         badge: 'Q4',
@@ -1045,7 +1047,7 @@
         light: 'Скользящая скрытая подсветка потолка, настенные бра узкого пучка',
         control: 'Проявочная лампа маляра Lossew Lamp под углом 5°',
         fact: 'Требования к подготовке поверхности согласуются с учётом финишного покрытия и освещения.',
-        image: 'https://images.pexels.com/photos/6473973/pexels-photo-6473973.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=800'
+        image: 'images/photo-6473973-800x600.webp'
       }
     };
 
@@ -1163,7 +1165,7 @@
           'Крепление: усиленные дюбели с шагом 300 мм'
         ],
         description: 'Узел позволяет создать безупречную границу между плоскостью потолка и стеной. За счет идеально ровного темного паза стена кажется полностью отдельной от потолка («парящий эффект»). Полностью исключает риск появления волосяных трещин по периметру при сезонной осадке здания.',
-        image: 'https://images.pexels.com/photos/8082227/pexels-photo-8082227.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=500&w=700'
+        image: 'images/photo-8082227-700x500.webp'
       },
       plinth: {
         title: 'Узел скрытого теневого плинтуса',
@@ -1175,7 +1177,7 @@
           'Совместимость с напольными покрытиями: паркетная доска, микроцемент, керамогранит'
         ],
         description: 'Скрытый плинтус монтируется до чистового пола. Гипсокартонная стена нависает над полом, создавая ощущение невесомости перегородок. Мебель можно придвигать вплотную к стенам, а скрытые двери Invisible открываются без помех.',
-        image: 'https://images.pexels.com/photos/30002783/pexels-photo-30002783.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=500&w=700'
+        image: 'images/photo-30002783-700x500.webp'
       },
       tracks: {
         title: 'Узел скрытых магнитных трек-систем',
@@ -1187,7 +1189,7 @@
           'Финишная заделка: шпаклевка Uniflott в стык с алюминиевой губкой'
         ],
         description: 'Шинопровод утапливается непосредственно в гипсокартонную конструкцию потолка. На виду остается только ультратонкая черная или белая щель, в которую свободно перемещаются и перещелкиваются светильники.',
-        image: 'https://images.pexels.com/photos/8082229/pexels-photo-8082229.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=500&w=700'
+        image: 'images/photo-8082229-700x500.webp'
       },
       ventilation: {
         title: 'Узел скрытых щелевых диффузоров (Invisiline)',
@@ -1199,7 +1201,7 @@
           'Регулировка расхода воздуха: скрытые заслонки'
         ],
         description: 'Диффузоры Invisiline шпаклюются вместе с основным потолком. После покраски по стандарту Q4 они выглядят как тончайшие архитектурные линии в потолке, обеспечивая бесшумную и комфортную подачу свежего воздуха.',
-        image: 'https://images.pexels.com/photos/13068364/pexels-photo-13068364.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=500&w=700'
+        image: 'images/photo-13068364-700x500.webp'
       },
       acoustic: {
         title: 'Виброакустический пирог «Комната в комнате»',
@@ -1211,7 +1213,7 @@
           'Герметизация периметра: негорючий виброакустический герметик Вибросил'
         ],
         description: 'Абсолютная развязка каркаса со строительными конструкциями здания. Исключает передачу структурного шума (топот соседей, лифтовые шахты, ударный шум) и надежно глушит воздушный шум музыки и речи.',
-        image: 'https://images.pexels.com/photos/23916869/pexels-photo-23916869.png?auto=compress&cs=tinysrgb&fit=crop&h=500&w=700'
+        image: 'images/photo-23916869-700x500.webp'
       },
       curtains: {
         title: 'Усиленная ниша под скрытый электрокарниз',
@@ -1223,7 +1225,7 @@
           'Подсветка штор: скользящий LED-паз с рассеивателем'
         ],
         description: 'Жесткая конструкция карнизной ниши не провисает даже при подвешивании тяжелых портьер из натурального бархата и шелка. Шторы словно струятся прямо из потолка без видимых колец и рельсов.',
-        image: 'https://images.pexels.com/photos/6970049/pexels-photo-6970049.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=500&w=700'
+        image: 'images/photo-6970049-700x500.webp'
       }
     };
 
@@ -1275,7 +1277,7 @@
         term: 'Согласуется по проекту',
         specs: ['Теневые потолки EuroKraab 180 п.м.', 'Скрытые карнизы 18 п.м. с Somfy', 'Малярная подготовка Q4 под свет Flos', 'Щелевая вентиляция Invisiline'],
         description: 'Комплексный монтаж гипсокартонных систем с высотой потолков 3.65 м. Главная задача — безупречная состыковка теневого паза со стеклянным фасадным остеклением и монтаж скрытых коробов канального кондиционера без снижения высоты жилых зон.',
-        image: 'https://images.pexels.com/photos/8082229/pexels-photo-8082229.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=900'
+        image: 'images/photo-8082229-900x600.webp'
       },
       boutique: {
         title: 'Флагманский часовой бутик в Коммерческий интерьер',
@@ -1283,7 +1285,7 @@
         term: 'Согласуется по проекту',
         specs: ['Усиленный силовой каркас Knauf', 'Криволинейные радиусные ниши', 'Антивандальная обшивка Knauf Diamant в 2 слоя', 'Нулевой допуск стыков'],
         description: 'Строжайший регламент торгового центра. Возведение криволинейных конструкций и ниш для золотых витрин с микродопусками. Иллюстрация возможного интерьерного решения.',
-        image: 'https://images.pexels.com/photos/13068364/pexels-photo-13068364.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=900'
+        image: 'images/photo-13068364-900x600.webp'
       },
       residence: {
         title: 'Вилла в Загородный интерьер',
@@ -1291,7 +1293,7 @@
         term: 'Согласуется по проекту',
         specs: ['Акустическая капсула кинозала (Rw 62 дБ)', 'Парящие потолки пролетом 4.2 м', 'Теневой плинтус 240 п.м.', 'Подготовка Q4 под шелковые штукатурки'],
         description: 'Масштабная резиденция в загородном доме. Реализация акустической оболочки кинозала и мастер-спальни с применением виброподвесов Vibrofix. Нулевое провисание каркаса на пролетах более 4 метров.',
-        image: 'https://images.pexels.com/photos/23916869/pexels-photo-23916869.png?auto=compress&cs=tinysrgb&fit=crop&h=600&w=900'
+        image: 'images/photo-23916869-900x600.webp'
       },
       sadovye: {
         title: 'Апартаменты в Минималистичный интерьер',
@@ -1299,7 +1301,7 @@
         term: 'Согласуется по проекту',
         specs: ['8 скрытых дверей Invisible в единой плоскости', 'Скрытый световой плинтус с шагом LED 120 диод/м', 'Потолки EuroKraab', 'Подготовка под матовую краску'],
         description: 'Сложный архитектурный минимализм без единого видимого багета. Двери невидимки заподлицо со стенами потребовали миллиметровой точности сборки стоечных профилей с демпферными лентами.',
-        image: 'https://images.pexels.com/photos/30002783/pexels-photo-30002783.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=900'
+        image: 'images/photo-30002783-900x600.webp'
       },
       banking: {
         title: 'Офис Private Banking для бизнеса',
@@ -1307,7 +1309,7 @@
         term: 'Согласуется по проекту',
         specs: ['Конфиденциальные звукоизолирующие перегородки', 'Скрытые щелевые диффузоры SCHIEL', 'Интеграция систем СКУД', 'Двухслойный Knauf Silent'],
         description: 'Создание переговорных комнат повышенной секретности. Применен специальный пирог перегородок с двойным каркасом и воздушной прослойкой, исключающий перехват акустической информации.',
-        image: 'https://images.pexels.com/photos/34549322/pexels-photo-34549322.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=900'
+        image: 'images/photo-34549322-900x600.webp'
       },
       lucky: {
         title: 'Квартира в Современный интерьер',
@@ -1315,7 +1317,7 @@
         term: 'Согласуется по проекту',
         specs: ['Стыковка ГКЛ со шпоном ореха без нащельников', 'Интеграция треков Centrum', 'Малярка Q4 Lossew', 'Потолочный теневой паз'],
         description: 'Проект с максимальной плотностью инженерных сетей за потолком. Удалось сохранить высоту потолка 3.15 м благодаря прецизионной компоновке воздуховодов и трековых светильников.',
-        image: 'https://images.pexels.com/photos/6970049/pexels-photo-6970049.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=600&w=900'
+        image: 'images/photo-6970049-900x600.webp'
       }
     };
 

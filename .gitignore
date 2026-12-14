@@ -15,6 +15,10 @@ sketchup-out/
 *.bak
 ~$*
 
+# Node.js и инструменты сборки Tailwind
+node_modules/
+.tools/
+
 # ОС и редакторы
 Thumbs.db
 Desktop.ini

@@ -14,13 +14,14 @@
 | `quick-estimate.js` | Быстрый расчёт «площадь × тариф» |
 | `style.css`, `sample-adapt.css`, `sample-ui.js` | Стили и скрипт исходного макета (встроены в `index.html`) |
 | `build.py` | Сборка `index.html` из отдельных скриптов и стилей |
+| `tailwind.css`, `tailwind.input.css`, `package.json` | Собранные стили Tailwind и файлы их сборки |
 | `favicon.svg`, `robots.txt`, `sitemap.xml` | Иконка, правила для поисковиков, карта сайта |
 | `материалы-по-проекту.html` | Страница разбора PDF и расчёта материалов |
 | `materials_calc/server.py` | Сервер сайта: `/health`, `/api/pdf`, `/api/calculate` |
 | `materials_calc/engine.py` | Расчёт каркаса потолка и генератор скрипта для SketchUp |
 | `materials_calc/check_calc.py` | Дымовая проверка движка (расчёты + разбор PDF) |
 | `work_calculator/` | Калькулятор сметы по PDF v2 — **лежит в ветке `work-calculator`**, в `main` его нет |
-| `images/` | Локальные изображения; сейчас на странице не используются (см. ниже) |
+| `images/` | Фотографии страницы в WebP (перенесены с Pexels) и обложка `hero.jpg` |
 
 ## Сборка
 
@@ -36,6 +37,19 @@ python build.py
 копию `ОТКРЫТЬ САЙТ.html`. Проверка без записи: `python build.py --check`.
 Блоки ищутся по `id` тегов (`rates`, `app`, `materials-script`, `quick-estimate`,
 `sample-adapt`) — эти `id` не переименовывайте.
+
+## Стили (Tailwind)
+
+Tailwind подключён локальным файлом `tailwind.css`, CDN не используется. Если в разметке
+появились новые классы Tailwind, пересоберите CSS (нужен Node.js):
+
+```bat
+npm install
+npm run css
+```
+
+`tailwind.input.css` указывает, какой файл сканировать (`index.html`). `node_modules/`
+в репозиторий не попадает — `tailwind.css` лежит в репозитории и задеплоен как есть.
 
 ## Локальный запуск
 
@@ -82,8 +96,10 @@ python check_calc.py "C:\путь\к\проекту.pdf"
   что SketchUp не найден.
 - Расчёт по PDF — черновой: контур помещения заменяется прямоугольником, ниши и коммуникации
   не учитываются. Перед закупкой ведомость проверяет прораб.
-- Изображения на странице подключены с `images.pexels.com`. Локальные файлы в `images/`
-  (≈4,8 МБ) не используются — их стоит перевести в WebP и подключить локально.
+- Фотографии страницы лежат локально в `images/` в формате WebP (источник — Pexels, можно
+  заменить своими). Старые файлы `images/service-*.jpg`, `details.jpg`, `painted-walls.png`,
+  `precise-junctions.png` сейчас не используются; `images/hero.jpg` — только обложка для
+  соцсетей (`og:image`).
 - Автотестов нет, кроме `check_calc.py`.
 
 ## Контакты в проекте
