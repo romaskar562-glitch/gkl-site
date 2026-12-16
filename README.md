@@ -17,7 +17,11 @@
 | `tailwind.css`, `tailwind.input.css`, `package.json` | Собранные стили Tailwind и файлы их сборки |
 | `favicon.svg`, `robots.txt`, `sitemap.xml` | Иконка, правила для поисковиков, карта сайта |
 | `материалы-по-проекту.html` | Страница разбора PDF и расчёта материалов |
-| `materials_calc/server.py` | Сервер сайта: `/health`, `/api/pdf`, `/api/calculate` |
+| `ведомость-по-проекту.html` | Готовая ведомость материалов по выбранному проекту (пилот) |
+| `materials_calc/server.py` | Сервер сайта: `/health`, `/api/pdf`, `/api/calculate`, `/api/materials/projects`, `/api/materials/calculate` |
+| `materials_calc/project_calc.py` | Расчёт ведомости по справочнику норм и данным проекта |
+| `materials_calc/norms.json` | Справочник норм расхода и запаса (пилот, 10 групп, 129 правил) |
+| `materials_calc/projects_data/` | Данные объектов для ведомости: Славянская 35/1, Малая Ямская 22/11 |
 | `materials_calc/engine.py` | Расчёт каркаса потолка и генератор скрипта для SketchUp |
 | `materials_calc/check_calc.py` | Дымовая проверка движка (расчёты + разбор PDF) |
 | `work_calculator/` | Калькулятор сметы по PDF v2 — **лежит в ветке `work-calculator`**, в `main` его нет |
@@ -140,6 +144,9 @@ Workspace на Free-плане получает 750 instance-hours в месяц
   заменить своими). Старые файлы `images/service-*.jpg`, `details.jpg`, `painted-walls.png`,
   `precise-junctions.png` сейчас не используются; `images/hero.jpg` — только обложка для
   соцсетей (`og:image`).
+- Нормы расхода в `materials_calc/norms.json` черновые и не сверены с ручной сметой.
+- Ведомость строится по заранее внесённым данным проекта; автоматическое чтение всех типов
+  PDF-проектов ещё не сделано. Сейчас внесены два объекта: Славянская 35/1 и Малая Ямская 22/11.
 - Автотестов нет, кроме `check_calc.py`.
 
 ## Контакты в проекте

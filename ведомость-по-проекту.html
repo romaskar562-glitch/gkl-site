@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ГКЛ Премиум — ведомость материалов по проекту</title>
+  <meta name="theme-color" content="#12110e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #12110e; color: #f4efe4; }
+    a { color: #e6c27a; }
+    main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+    h1 { font-weight: 650; font-size: 32px; line-height: 1.2; margin-bottom: 8px; }
+    h2 { font-size: 21px; margin: 28px 0 10px; }
+    p { color: #d9d0c2; line-height: 1.5; }
+    .panel { background: #1d1b16; border: 1px solid rgba(230, 194, 122, .28); border-radius: 18px; padding: 18px; margin: 14px 0; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    select, button { background: #0e0d0b; color: #f4efe4; border: 1px solid #4a4336; border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+    button { background: #e6c27a; color: #1a160f; border: 0; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #343026; vertical-align: top; }
+    th { color: #e6c27a; font-weight: 600; }
+    td.num { text-align: right; white-space: nowrap; }
+    .muted { color: #a39888; font-size: 13px; }
+    .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="index.html">На сайт ГКЛ Премиум</a> · <a href="материалы-по-проекту.html">Калькулятор по PDF</a></p>
+  <h1>Ведомость материалов по проекту</h1>
+  <p>Проект и справочник норм хранятся на сервере. Для каждой строки видно, с какого листа взята базовая площадь. Нормы черновые, перед закупкой ведомость проверяет прораб.</p>
+  <div class="panel row">
+    <label>Проект: <select id="project"></select></label>
+    <button id="calc" type="button">Показать ведомость</button>
+    <span id="status" class="muted"></span>
+  </div>
+  <div id="result"></div>
+</main>
+<script>
+const projectNode = document.getElementById("project");
+const statusNode = document.getElementById("status");
+const resultNode = document.getElementById("result");
+
+function fmt(value) {
+  return Number(value).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+}
+
+async function loadProjects() {
+  const response = await fetch("/api/materials/projects");
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Не удалось загрузить проекты");
+  projectNode.innerHTML = (data.projects || []).map((p) =>
+    `<option value="${p.id}">${p.object || p.id}</option>`).join("");
+}
+
+function render(data) {
+  const totals = data.project.smeta_totals || {};
+  const totalLine = totals.works_rub
+    ? `<p class="muted">Смета по проекту: работы — ${fmt(totals.works_rub)} ₽${totals.rough_materials_rub ? `, черновые материалы — ${fmt(totals.rough_materials_rub)} ₽` : ""}.</p>`
+    : "";
+  const groups = data.groups.map((group) => `
+    <section class="panel">
+      <h2>${group.name}</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Материал</th><th>База</th><th>Источник базы</th><th>Норма</th><th>Запас</th><th>К заказу</th><th>Упаковка</th></tr></thead>
+        <tbody>${group.items.map((item) => `<tr>
+          <td>${item.name}</td>
+          <td class="num">${fmt(item.base_value)} ${item.base_unit}</td>
+          <td class="muted">${item.base_source}</td>
+          <td class="num">${item.norm} ${item.unit}/ед.</td>
+          <td class="num">${Math.round(item.reserve * 100)}%</td>
+          <td class="num"><b>${fmt(item.order)} ${item.unit}</b></td>
+          <td class="muted">${item.pack && item.pack !== 1 ? item.pack_count + " × " + item.pack_name : ""}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+    </section>`).join("");
+  resultNode.innerHTML = `<div class="panel"><b>${data.project.object}</b> · строк: ${data.rows_count} · версия норм: ${data.norms_version}${totalLine}</div>${groups}`;
+}
+
+document.getElementById("calc").addEventListener("click", async () => {
+  const button = document.getElementById("calc");
+  button.disabled = true;
+  statusNode.textContent = "Считаю ведомость…";
+  try {
+    const response = await fetch("/api/materials/calculate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectNode.value })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Расчёт не выполнен");
+    render(data);
+    statusNode.textContent = "Готово.";
+  } catch (error) {
+    statusNode.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+loadProjects().then(() => {
+  document.getElementById("calc").click();
+}).catch((error) => { statusNode.textContent = error.message; });
+</script>
+</body>
+</html>

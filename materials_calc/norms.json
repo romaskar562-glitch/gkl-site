@@ -1,0 +1,1486 @@
+{
+  "version": "0.1-draft",
+  "note": "Черновой справочник норм расхода. Нормы подлежат уточнению после сверки с ручной сметой владельца. Запас указан долей от чистой потребности.",
+  "groups": [
+    {
+      "id": "gkl_ceiling",
+      "name": "ГКЛ-потолок",
+      "rules": [
+        {
+          "id": "gc_sheet",
+          "name": "ГКЛВ 12,5 мм 1200×2500 (2 слоя)",
+          "unit": "лист",
+          "base": "gkl_ceiling_area",
+          "norm": 0.666667,
+          "reserve": 0.1,
+          "pack": 1,
+          "pack_name": "лист",
+          "norm_source": "2 слоя / 3 м² в листе; черновая норма"
+        },
+        {
+          "id": "gc_pp",
+          "name": "Профиль потолочный ПП 60×27",
+          "unit": "м",
+          "base": "gkl_ceiling_area",
+          "norm": 4.83,
+          "reserve": 0.1,
+          "pack": 4,
+          "pack_name": "хлыст 4 м",
+          "norm_source": "каркас 400×400 мм; черновая норма по геометрии 56 м²"
+        },
+        {
+          "id": "gc_pn",
+          "name": "Профиль направляющий ПН 28×27",
+          "unit": "м",
+          "base": "gkl_ceiling_area",
+          "norm": 0.75,
+          "reserve": 0.1,
+          "pack": 3,
+          "pack_name": "хлыст 3 м",
+          "norm_source": "по периметру; черновая норма"
+        },
+        {
+          "id": "gc_hanger",
+          "name": "Подвес нониус, комплект",
+          "unit": "шт.",
+          "base": "gkl_ceiling_area",
+          "norm": 2.33,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "шаг 1 м по несущему профилю; черновая норма"
+        },
+        {
+          "id": "gc_crab",
+          "name": "Соединитель одноуровневый «краб»",
+          "unit": "шт.",
+          "base": "gkl_ceiling_area",
+          "norm": 5.82,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "пересечения профилей 400×400; черновая норма"
+        },
+        {
+          "id": "gc_ext",
+          "name": "Удлинитель профиля ПП 60×27",
+          "unit": "шт.",
+          "base": "gkl_ceiling_area",
+          "norm": 0.92,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "стыки хлыстов; черновая норма"
+        },
+        {
+          "id": "gc_screw25",
+          "name": "Саморез по металлу 25 мм, 1-й слой",
+          "unit": "шт.",
+          "base": "gkl_ceiling_area",
+          "norm": 29,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "черновая норма, сверить с картой саморезов"
+        },
+        {
+          "id": "gc_screw35",
+          "name": "Саморез по металлу 35 мм, 2-й слой",
+          "unit": "шт.",
+          "base": "gkl_ceiling_area",
+          "norm": 29,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "черновая норма, сверить с картой саморезов"
+        },
+        {
+          "id": "gc_tape",
+          "name": "Лента бумажная армирующая для стыков",
+          "unit": "м",
+          "base": "gkl_ceiling_area",
+          "norm": 1.5,
+          "reserve": 0.05,
+          "pack": 50,
+          "pack_name": "рулон 50 м",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gc_putty",
+          "name": "Шпаклёвка для стыков (Унифлот/Фуген)",
+          "unit": "кг",
+          "base": "gkl_ceiling_area",
+          "norm": 0.4,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gc_insul",
+          "name": "Утеплитель 50 мм, плита 600×1200",
+          "unit": "м²",
+          "base": "gkl_ceiling_area",
+          "norm": 1.05,
+          "reserve": 0.05,
+          "pack": 0.72,
+          "pack_name": "плита 0,72 м²",
+          "norm_source": "один слой; черновая норма"
+        },
+        {
+          "id": "gc_shadow",
+          "name": "Теневой профиль потолка",
+          "unit": "м",
+          "base": "gkl_ceiling_area",
+          "norm": 0.75,
+          "reserve": 0.1,
+          "pack": 3,
+          "pack_name": "хлыст 3 м",
+          "norm_source": "по периметру; черновая норма"
+        },
+        {
+          "id": "gc_corner",
+          "name": "Угол теневого профиля",
+          "unit": "шт.",
+          "base": "gkl_ceiling_zones",
+          "norm": 4,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "4 угла на зону; черновая норма"
+        }
+      ]
+    },
+    {
+      "id": "gkl_walls",
+      "name": "ГКЛ-стены и фальшстены",
+      "rules": [
+        {
+          "id": "gw_sheet",
+          "name": "ГКЛ 12,5 мм 1200×2500 (2 слоя)",
+          "unit": "лист",
+          "base": "gkl_wall_area",
+          "norm": 0.666667,
+          "reserve": 0.1,
+          "pack": 1,
+          "pack_name": "лист",
+          "norm_source": "2 слоя / 3 м²; черновая норма"
+        },
+        {
+          "id": "gw_ps",
+          "name": "Профиль стоечный ПС 50×50",
+          "unit": "м",
+          "base": "gkl_wall_area",
+          "norm": 3.0,
+          "reserve": 0.1,
+          "pack": 4,
+          "pack_name": "хлыст 4 м",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_pn",
+          "name": "Профиль направляющий ПН 50×50",
+          "unit": "м",
+          "base": "gkl_wall_area",
+          "norm": 1.0,
+          "reserve": 0.1,
+          "pack": 3,
+          "pack_name": "хлыст 3 м",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_hanger",
+          "name": "Подвес прямой",
+          "unit": "шт.",
+          "base": "gkl_wall_area",
+          "norm": 2.0,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_screw25",
+          "name": "Саморез по металлу 25 мм, 1-й слой",
+          "unit": "шт.",
+          "base": "gkl_wall_area",
+          "norm": 30,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_screw35",
+          "name": "Саморез по металлу 35 мм, 2-й слой",
+          "unit": "шт.",
+          "base": "gkl_wall_area",
+          "norm": 30,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_tape",
+          "name": "Лента бумажная армирующая для стыков",
+          "unit": "м",
+          "base": "gkl_wall_area",
+          "norm": 1.5,
+          "reserve": 0.05,
+          "pack": 50,
+          "pack_name": "рулон 50 м",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_putty",
+          "name": "Шпаклёвка для стыков",
+          "unit": "кг",
+          "base": "gkl_wall_area",
+          "norm": 0.4,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "gw_insul",
+          "name": "Утеплитель 50 мм, плита 600×1200",
+          "unit": "м²",
+          "base": "gkl_wall_area",
+          "norm": 1.05,
+          "reserve": 0.05,
+          "pack": 0.72,
+          "pack_name": "плита 0,72 м²",
+          "norm_source": "один слой; черновая норма"
+        }
+      ]
+    },
+    {
+      "id": "prep_finish",
+      "name": "Подготовка, штукатурка, шпаклёвка, окраска",
+      "rules": [
+        {
+          "id": "pf_primer",
+          "name": "Грунтовка универсальная",
+          "unit": "л",
+          "base": "finish_wall_ceiling_area",
+          "norm": 0.2,
+          "reserve": 0.05,
+          "pack": 10,
+          "pack_name": "канистра 10 л",
+          "norm_source": "2 слоя; черновая норма"
+        },
+        {
+          "id": "pf_plaster",
+          "name": "Штукатурка гипсовая (слой 10 мм)",
+          "unit": "кг",
+          "base": "wall_paint_area",
+          "norm": 8.5,
+          "reserve": 0.05,
+          "pack": 30,
+          "pack_name": "мешок 30 кг",
+          "norm_source": "8,5 кг/м² при 10 мм; черновая норма"
+        },
+        {
+          "id": "pf_putty_wall",
+          "name": "Шпаклёвка финишная для стен (2 слоя)",
+          "unit": "кг",
+          "base": "wall_paint_area",
+          "norm": 4.5,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "pf_putty_ceiling",
+          "name": "Шпаклёвка финишная для потолка (2 слоя)",
+          "unit": "кг",
+          "base": "gkl_ceiling_area",
+          "norm": 4.5,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "pf_canvas",
+          "name": "Стеклохолст 50 г/м²",
+          "unit": "м²",
+          "base": "wall_paint_area",
+          "norm": 1.1,
+          "reserve": 0.05,
+          "pack": 50,
+          "pack_name": "рулон 50 м²",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "pf_paint_wall",
+          "name": "Краска интерьерная, стены (2 слоя)",
+          "unit": "л",
+          "base": "wall_paint_area",
+          "norm": 0.22,
+          "reserve": 0.05,
+          "pack": 9,
+          "pack_name": "ведро 9 л",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "pf_paint_ceiling",
+          "name": "Краска интерьерная, потолок (2 слоя)",
+          "unit": "л",
+          "base": "ceiling_paint_area",
+          "norm": 0.22,
+          "reserve": 0.05,
+          "pack": 9,
+          "pack_name": "ведро 9 л",
+          "norm_source": "черновая норма"
+        }
+      ]
+    },
+    {
+      "id": "wall_finish",
+      "name": "Отделка стен: плитка и декор",
+      "rules": [
+        {
+          "id": "wf_tile",
+          "name": "Плитка / керамогранит на стены",
+          "unit": "м²",
+          "base": "wall_tile_area",
+          "norm": 1.0,
+          "reserve": 0.1,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "запас 10 %; черновая норма"
+        },
+        {
+          "id": "wf_glue",
+          "name": "Клей плиточный для стен",
+          "unit": "кг",
+          "base": "wall_tile_area",
+          "norm": 4.5,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "wf_grout",
+          "name": "Затирка для стен",
+          "unit": "кг",
+          "base": "wall_tile_area",
+          "norm": 0.5,
+          "reserve": 0.05,
+          "pack": 5,
+          "pack_name": "упаковка 5 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "wf_relief",
+          "name": "Декоративный барельеф (арт-бетон)",
+          "unit": "м²",
+          "base": "wall_bas_relief_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "по ведомости листов 17, 20"
+        },
+        {
+          "id": "wf_3d",
+          "name": "Гипсовые 3d-панели",
+          "unit": "м²",
+          "base": "wall_3d_panels_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "по ведомости листов 22, 23"
+        },
+        {
+          "id": "wf_wood",
+          "name": "Декоративные панели под дерево",
+          "unit": "м²",
+          "base": "wall_wood_panels_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "по ведомости листов 20, 22, 23, 24"
+        }
+      ]
+    },
+    {
+      "id": "floor_finish",
+      "name": "Полы и натяжной потолок",
+      "rules": [
+        {
+          "id": "ff_board",
+          "name": "Инженерная доска",
+          "unit": "м²",
+          "base": "floor_board_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "запас 5 %; лист 12"
+        },
+        {
+          "id": "ff_underlay",
+          "name": "Подложка под инженерную доску",
+          "unit": "м²",
+          "base": "floor_board_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": 20,
+          "pack_name": "рулон 20 м²",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "ff_plywood",
+          "name": "Фанера 12 мм 1525×1525",
+          "unit": "м²",
+          "base": "floor_board_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": 2.33,
+          "pack_name": "лист 2,33 м²",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "ff_level",
+          "name": "Наливной пол (слой 5 мм)",
+          "unit": "кг",
+          "base": "floor_finish_area",
+          "norm": 6.0,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "6 кг/м² при 5 мм; черновая норма"
+        },
+        {
+          "id": "ff_tile",
+          "name": "Плитка / керамогранит на пол",
+          "unit": "м²",
+          "base": "floor_tile_area",
+          "norm": 1.0,
+          "reserve": 0.1,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "запас 10 %; лист 12"
+        },
+        {
+          "id": "ff_glue",
+          "name": "Клей плиточный для пола",
+          "unit": "кг",
+          "base": "floor_tile_area",
+          "norm": 5.0,
+          "reserve": 0.05,
+          "pack": 25,
+          "pack_name": "мешок 25 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "ff_grout",
+          "name": "Затирка для пола",
+          "unit": "кг",
+          "base": "floor_tile_area",
+          "norm": 0.4,
+          "reserve": 0.05,
+          "pack": 5,
+          "pack_name": "упаковка 5 кг",
+          "norm_source": "черновая норма"
+        },
+        {
+          "id": "ff_stretch_canvas",
+          "name": "Полотно натяжного потолка",
+          "unit": "м²",
+          "base": "stretch_ceiling_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "запас 5 %; лист 13"
+        },
+        {
+          "id": "ff_stretch_profile",
+          "name": "Профиль натяжного потолка",
+          "unit": "м",
+          "base": "stretch_ceiling_area",
+          "norm": 0.75,
+          "reserve": 0.1,
+          "pack": 3,
+          "pack_name": "хлыст 3 м",
+          "norm_source": "по периметру; черновая норма"
+        }
+      ]
+    },
+    {
+      "id": "lighting",
+      "name": "Освещение и выключатели",
+      "rules": [
+        {
+          "id": "lt_spot_emb",
+          "name": "Встраиваемый спот",
+          "unit": "шт.",
+          "base": "light_spots_embedded",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 14, поз. 1"
+        },
+        {
+          "id": "lt_spot_dir",
+          "name": "Спот с направленным светом",
+          "unit": "шт.",
+          "base": "light_spots_directional",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 14, поз. 5"
+        },
+        {
+          "id": "lt_track",
+          "name": "Встроенная трековая система / софиты",
+          "unit": "м",
+          "base": "light_track_length",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "лист 14, поз. 2"
+        },
+        {
+          "id": "lt_pendant",
+          "name": "Потолочная подвесная люстра",
+          "unit": "шт.",
+          "base": "light_pendant",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 14, поз. 3"
+        },
+        {
+          "id": "lt_panel",
+          "name": "Встраиваемая LED-панель",
+          "unit": "шт.",
+          "base": "light_led_panel",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 14, поз. 4"
+        },
+        {
+          "id": "lt_sconce",
+          "name": "Бра",
+          "unit": "шт.",
+          "base": "light_sconces",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 14, поз. 6–9"
+        },
+        {
+          "id": "lt_led_profile_1",
+          "name": "Профиль с LED-лентой 1 см",
+          "unit": "м",
+          "base": "led_profile_1cm",
+          "norm": 1,
+          "reserve": 0.1,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "лист 14, поз. 10–11"
+        },
+        {
+          "id": "lt_led_profile_2",
+          "name": "Профиль с LED-лентой 2–3 см",
+          "unit": "м",
+          "base": "led_profile_2_3cm",
+          "norm": 1,
+          "reserve": 0.1,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "лист 14, поз. 13–14"
+        },
+        {
+          "id": "lt_led_strip",
+          "name": "Светодиодная лента",
+          "unit": "м",
+          "base": "led_strip",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 5,
+          "pack_name": "рулон 5 м",
+          "norm_source": "лист 14, поз. 10–14; черновая норма запаса"
+        },
+        {
+          "id": "lt_transformer",
+          "name": "Трансформатор / блок питания",
+          "unit": "шт.",
+          "base": "light_transformers",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "смета поз. 38.27, 38.28"
+        },
+        {
+          "id": "lt_sw1",
+          "name": "Выключатель 1-клавишный",
+          "unit": "шт.",
+          "base": "switch_1key",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 15"
+        },
+        {
+          "id": "lt_sw1p",
+          "name": "Выключатель 1-клавишный проходной",
+          "unit": "шт.",
+          "base": "switch_1key_pass",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 15"
+        },
+        {
+          "id": "lt_sw2",
+          "name": "Выключатель 2-клавишный",
+          "unit": "шт.",
+          "base": "switch_2key",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 15"
+        },
+        {
+          "id": "lt_sw2p",
+          "name": "Выключатель 2-клавишный проходной",
+          "unit": "шт.",
+          "base": "switch_2key_pass",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 15"
+        },
+        {
+          "id": "lt_sw2c",
+          "name": "Выключатель 2-клавишный перекрёстный",
+          "unit": "шт.",
+          "base": "switch_2key_cross",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 15"
+        },
+        {
+          "id": "lt_swcombo",
+          "name": "Выключатель 2-кл. перекрёстный + 1-кл.",
+          "unit": "шт.",
+          "base": "switch_combo",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 15"
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "Электрика: кабели, коробки, фурнитура",
+      "rules": [
+        {
+          "id": "el_vvgng15",
+          "name": "Кабель ВВГнг 3×1,5",
+          "unit": "м",
+          "base": "cable_vvgng_3x15",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.25; запас 5 %"
+        },
+        {
+          "id": "el_vvgng25",
+          "name": "Кабель ВВГнг 3×2,5",
+          "unit": "м",
+          "base": "cable_vvgng_3x25",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.27; запас 5 %"
+        },
+        {
+          "id": "el_vvgngls6",
+          "name": "Кабель ВВГнгLS 3×6",
+          "unit": "м",
+          "base": "cable_vvgngls_3x6",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.29; запас 5 %"
+        },
+        {
+          "id": "el_vvgngls10",
+          "name": "Кабель ВВГнгLS 3×10",
+          "unit": "м",
+          "base": "cable_vvgngls_3x10",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.30; запас 5 %"
+        },
+        {
+          "id": "el_kgvvl2",
+          "name": "Кабель КГВВнгLS 2×1,5",
+          "unit": "м",
+          "base": "cable_kgvvngls_2x15",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.23; запас 5 %"
+        },
+        {
+          "id": "el_utp",
+          "name": "Кабель UTP (интернет)",
+          "unit": "м",
+          "base": "cable_utp",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.11; запас 5 %"
+        },
+        {
+          "id": "el_tv",
+          "name": "Кабель ТВ коаксиальный",
+          "unit": "м",
+          "base": "cable_tv",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.10; запас 5 %"
+        },
+        {
+          "id": "el_shvvp3",
+          "name": "Кабель ШВВП 3×0,75",
+          "unit": "м",
+          "base": "cable_shvvp_3x075",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.12; запас 5 %"
+        },
+        {
+          "id": "el_shvvp4",
+          "name": "Кабель ШВВП 4×0,75",
+          "unit": "м",
+          "base": "cable_shvvp_4x075",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.13; запас 5 %"
+        },
+        {
+          "id": "el_pvz6",
+          "name": "Кабель ПВЗ 1×6 (заземление)",
+          "unit": "м",
+          "base": "cable_pvz_1x6",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.20; запас 5 %"
+        },
+        {
+          "id": "el_pvz10",
+          "name": "Кабель ПВЗ 1×10",
+          "unit": "м",
+          "base": "cable_pvz_1x10",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.21; запас 5 %"
+        },
+        {
+          "id": "el_socket220",
+          "name": "Розетка 220 В",
+          "unit": "шт.",
+          "base": "socket_220",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_socket_inet",
+          "name": "Интернет-розетка RJ-45",
+          "unit": "шт.",
+          "base": "socket_internet",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_socket_tv",
+          "name": "ТВ-розетка",
+          "unit": "шт.",
+          "base": "socket_tv",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_socket_floor",
+          "name": "Внутрипольная / выдвижная розетка",
+          "unit": "шт.",
+          "base": "socket_floor",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_socket_box",
+          "name": "Подрозетник",
+          "unit": "шт.",
+          "base": "socket_box",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по смете поз. 18.8"
+        },
+        {
+          "id": "el_junction",
+          "name": "Распределительная коробка",
+          "unit": "шт.",
+          "base": "junction_box",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по смете поз. 18.15"
+        },
+        {
+          "id": "el_panel",
+          "name": "Электрощиток 60 модулей",
+          "unit": "шт.",
+          "base": "panel_60",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_br1",
+          "name": "Автоматический выключатель 1P",
+          "unit": "шт.",
+          "base": "breaker_1p",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_br2",
+          "name": "Автоматический выключатель 2P",
+          "unit": "шт.",
+          "base": "breaker_2p",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_dif",
+          "name": "Дифавтомат",
+          "unit": "шт.",
+          "base": "breaker_dif",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_rcd",
+          "name": "УЗО",
+          "unit": "шт.",
+          "base": "rcd",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_uzm",
+          "name": "УЗМ",
+          "unit": "шт.",
+          "base": "uzm",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_contactor",
+          "name": "Контактор модульный 2P",
+          "unit": "шт.",
+          "base": "contactor",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_meter",
+          "name": "Счётчик однофазный",
+          "unit": "шт.",
+          "base": "meter",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_channel",
+          "name": "Кабель-канал",
+          "unit": "м",
+          "base": "cable_channel",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 10.37"
+        },
+        {
+          "id": "el_pnd",
+          "name": "ПНД-трубка для прохода через стены",
+          "unit": "шт.",
+          "base": "pnd_tube",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_thermostat",
+          "name": "Терморегулятор тёплого пола",
+          "unit": "шт.",
+          "base": "thermostat",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "лист 11 — 5 шт.; в смете поз. 38.8 — 6 шт."
+        },
+        {
+          "id": "el_towel",
+          "name": "Электрический полотенцесушитель",
+          "unit": "шт.",
+          "base": "towel_warmer",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_mirror",
+          "name": "Электрическое зеркало",
+          "unit": "шт.",
+          "base": "bath_mirror",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_fan",
+          "name": "Вентилятор",
+          "unit": "шт.",
+          "base": "fan",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_aqua_sensor",
+          "name": "Датчик аквастража",
+          "unit": "шт.",
+          "base": "aquastop_sensor",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_aqua_valve",
+          "name": "Кран аквастража",
+          "unit": "шт.",
+          "base": "aquastop_valve",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_aqua_panel",
+          "name": "Пульт аквастража",
+          "unit": "шт.",
+          "base": "aquastop_panel",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "el_intercom",
+          "name": "Панель домофона",
+          "unit": "шт.",
+          "base": "intercom",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        }
+      ]
+    },
+    {
+      "id": "plumbing",
+      "name": "Сантехника: трубы, арматура, инсталляции",
+      "rules": [
+        {
+          "id": "pl_pipe_hvs",
+          "name": "Труба ХВС/ГВС сшитый полиэтилен",
+          "unit": "м",
+          "base": "pipe_hvs_pex",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 15.51; запас 5 %"
+        },
+        {
+          "id": "pl_insul_hvs",
+          "name": "Теплоизоляция труб ХВС/ГВС",
+          "unit": "м",
+          "base": "pipe_hvs_insul",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 15.54"
+        },
+        {
+          "id": "pl_sewer110",
+          "name": "Труба канализации D110",
+          "unit": "м",
+          "base": "pipe_sewer_110",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 15.20"
+        },
+        {
+          "id": "pl_sewer_points",
+          "name": "Точка канализации D40/D50",
+          "unit": "шт.",
+          "base": "sewer_points",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "смета поз. 15.19"
+        },
+        {
+          "id": "pl_frame",
+          "name": "Рама инсталляции",
+          "unit": "шт.",
+          "base": "install_frame",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "смета поз. 15.21"
+        },
+        {
+          "id": "pl_filter_coarse",
+          "name": "Фильтр грубой очистки",
+          "unit": "шт.",
+          "base": "filter_coarse",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_filter_self",
+          "name": "Самопромывной фильтр 100 мкн",
+          "unit": "шт.",
+          "base": "filter_selfwash",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_filter_main",
+          "name": "Магистральный фильтр",
+          "unit": "шт.",
+          "base": "filter_main",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_reducer",
+          "name": "Редуктор давления",
+          "unit": "шт.",
+          "base": "reducer",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_check",
+          "name": "Обратный клапан",
+          "unit": "шт.",
+          "base": "check_valve",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_hammer",
+          "name": "Компенсатор гидроудара",
+          "unit": "шт.",
+          "base": "hammer_compensator",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_meter",
+          "name": "Счётчик ХВС/ГВС",
+          "unit": "шт.",
+          "base": "water_meter",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_valve",
+          "name": "Запорная арматура ХВС/ГВС",
+          "unit": "шт.",
+          "base": "shutoff_valve_hvs",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_collector",
+          "name": "Коллекторный узел (вывод)",
+          "unit": "шт.",
+          "base": "collector_hvs",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_trap",
+          "name": "Трап душевой",
+          "unit": "шт.",
+          "base": "shower_trap",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_hygiene",
+          "name": "Гигиенический душ (встроенная часть)",
+          "unit": "шт.",
+          "base": "hygienic_shower",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_mixer",
+          "name": "Встроенный смеситель (скрытая часть)",
+          "unit": "шт.",
+          "base": "concealed_mixer",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_flow_heater",
+          "name": "Проточный нагреватель",
+          "unit": "шт.",
+          "base": "flow_heater",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_sololift",
+          "name": "Канализационный насос Sololift",
+          "unit": "шт.",
+          "base": "sololift",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_bracket",
+          "name": "Кронштейн (гигиенический душ, бойлер, блок аквастража)",
+          "unit": "шт.",
+          "base": "bracket",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_outlet",
+          "name": "Вывод ХВС/ГВС к потребителю",
+          "unit": "шт.",
+          "base": "hvs_outlet",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_dry_siphon",
+          "name": "Сухой сифон с воронкой",
+          "unit": "шт.",
+          "base": "dry_siphon",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "pl_hamam_set",
+          "name": "Обвязка парогенератора и электрокотла (хамам)",
+          "unit": "компл.",
+          "base": "hamam_boiler_set",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "компл.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        }
+      ]
+    },
+    {
+      "id": "heating",
+      "name": "Отопление: трубы, радиаторы, конвекторы",
+      "rules": [
+        {
+          "id": "ht_pipe",
+          "name": "Труба отопления сшитый полиэтилен",
+          "unit": "м",
+          "base": "pipe_heating_pex",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 14.16; запас 5 %"
+        },
+        {
+          "id": "ht_insul",
+          "name": "Теплоизоляция труб отопления",
+          "unit": "м",
+          "base": "pipe_heating_insul",
+          "norm": 1,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 14.19"
+        },
+        {
+          "id": "ht_radiator",
+          "name": "Радиатор отопления",
+          "unit": "шт.",
+          "base": "radiator",
+          "norm": 1,
+          "reserve": 0,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "смета поз. 14.5"
+        },
+        {
+          "id": "ht_convector",
+          "name": "Внутрипольный конвектор",
+          "unit": "м",
+          "base": "floor_convector",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "смета поз. 14.9"
+        },
+        {
+          "id": "ht_collector",
+          "name": "Коллекторный узел отопления",
+          "unit": "шт.",
+          "base": "collector_heating",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        },
+        {
+          "id": "ht_valve",
+          "name": "Запорная арматура отопления",
+          "unit": "шт.",
+          "base": "shutoff_valve_heating",
+          "norm": 1,
+          "reserve": 0.03,
+          "pack": 1,
+          "pack_name": "шт.",
+          "norm_source": "количество по проекту (лист 16) и смете"
+        }
+      ]
+    },
+    {
+      "id": "hydro_floorheat",
+      "name": "Тёплый пол и гидроизоляция",
+      "rules": [
+        {
+          "id": "hf_heat",
+          "name": "Электрический тёплый пол (кабель/мат)",
+          "unit": "м²",
+          "base": "underfloor_heating_area",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": null,
+          "pack_name": "",
+          "norm_source": "лист 11, ведомость «Зоны электр. теплого пола — 20,4 м²»"
+        },
+        {
+          "id": "hf_primer",
+          "name": "Грунтовка под гидроизоляцию",
+          "unit": "л",
+          "base": "wet_total_area",
+          "norm": 0.2,
+          "reserve": 0.05,
+          "pack": 10,
+          "pack_name": "канистра 10 л",
+          "norm_source": "черновая норма, 1 слой"
+        },
+        {
+          "id": "hf_floor",
+          "name": "Гидроизоляция обмазочная, пол (2 слоя)",
+          "unit": "кг",
+          "base": "wet_floor_area",
+          "norm": 2.0,
+          "reserve": 0.05,
+          "pack": 20,
+          "pack_name": "ведро 20 кг",
+          "norm_source": "черновая норма, 2 слоя"
+        },
+        {
+          "id": "hf_wall",
+          "name": "Гидроизоляция обмазочная, стены (2 слоя)",
+          "unit": "кг",
+          "base": "wet_wall_area",
+          "norm": 2.0,
+          "reserve": 0.05,
+          "pack": 20,
+          "pack_name": "ведро 20 кг",
+          "norm_source": "черновая норма, 2 слоя"
+        },
+        {
+          "id": "hf_tape",
+          "name": "Гидроизоляционная лента для бортов и примыканий",
+          "unit": "м",
+          "base": "waterproofing_tape_length",
+          "norm": 1.0,
+          "reserve": 0.05,
+          "pack": 10,
+          "pack_name": "рулон 10 м",
+          "norm_source": "смета поз. 22.3"
+        }
+      ]
+    }
+  ],
+  "pending_systems": []
+}

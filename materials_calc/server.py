@@ -23,6 +23,7 @@ from urllib.parse import quote, unquote, urlparse
 from pypdf import PdfReader
 
 from engine import ZoneInput, calculate_zone, combine, extract_page_areas, ruby_for_zones
+import project_calc
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "sketchup-out"
@@ -453,6 +454,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/calc-status":
             self._json(200, calculator_status())
             return
+        if path == "/api/materials/projects":
+            self._json(200, {"projects": project_calc.list_projects()})
+            return
         if path == "/api/telegram/status":
             if not TELEGRAM_TOKEN or self.headers.get("X-Telegram-Bot-Api-Secret-Token") != TELEGRAM_SECRET:
                 self._json(404, {"error": "Файл не найден."})
@@ -477,7 +481,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/telegram/webhook":
             self._telegram_webhook()
             return
-        if path not in ("/api/pdf", "/api/calculate"):
+        if path not in ("/api/pdf", "/api/calculate", "/api/materials/calculate"):
             self._json(404, {"error": "Неизвестный запрос."})
             return
         limit = MAX_PDF_BYTES if path == "/api/pdf" else MAX_JSON_BYTES
@@ -507,6 +511,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if not isinstance(data, dict):
                 self._json(400, {"error": "Некорректный запрос."})
+                return
+            if path == "/api/materials/calculate":
+                project_id = str(data.get("project_id") or "").strip()
+                try:
+                    self._json(200, project_calc.calculate_project(project_id))
+                except KeyError:
+                    self._json(404, {"error": "Проект не найден."})
                 return
             zones = [calculate_zone(zone) for zone in parse_zones(data.get("zones") or [])]
             result = {
