@@ -214,6 +214,19 @@
     margin: 6px 0;
   }
 
+  .empty-notice {
+    background: rgba(251,191,36,.10);
+    border: 1px solid rgba(251,191,36,.35);
+    color: #fde68a;
+    border-radius: 8px;
+    padding: 22px 20px;
+    margin: 10px 0 14px;
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 600;
+    text-align: center;
+  }
+
   /* ---- Чертеж ---- */
   .drawing { width: 100%; border-radius: 5px; border: 1px solid var(--line); background: #1a1d24; }
 
@@ -314,7 +327,8 @@
   <!-- 3. Ведомость -->
   <div class="card hidden" id="itemsCard">
     <h2>Ведомость работ</h2>
-    <table>
+    <div id="emptyNotice" class="empty-notice hidden" role="status"></div>
+    <table id="itemsTable">
       <thead>
         <tr><th>Код</th><th>Наименование</th><th>Элемент</th>
             <th class="num">Ед.</th><th class="num">Кол-во</th>
@@ -614,6 +628,22 @@
 
     itemsCard.classList.remove("hidden");
     var items = calc.items || [];
+    var itemsTable = document.getElementById("itemsTable");
+    var emptyNotice = document.getElementById("emptyNotice");
+    if (!items.length) {
+      var hasNoGkl = (calc.warnings || []).some(function (w) {
+        return /нет\s+зоны\s+ГКЛ|зоны\s+ГКЛ\s+нет|зона\s+ГКЛ.*не\s+найден/i.test(String(w));
+      });
+      emptyNotice.textContent = hasNoGkl
+        ? "ГКЛ-потолок в проекте не найден. Проверьте предупреждения ниже или загрузите альбом с планом потолков"
+        : "Расчёт не сформирован, смотрите предупреждения";
+      emptyNotice.classList.remove("hidden");
+      itemsTable.classList.add("hidden");
+    } else {
+      emptyNotice.classList.add("hidden");
+      emptyNotice.textContent = "";
+      itemsTable.classList.remove("hidden");
+    }
     document.getElementById("itemsBody").innerHTML = items.map(function (it) {
       return "<tr>" +
         "<td>" + it.code + "</td>" +

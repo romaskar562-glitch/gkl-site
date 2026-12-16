@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 
@@ -38,35 +39,98 @@ SHEET_KINDS = {
 }
 
 
+def fix_pdf_text(text: str) -> str:
+    """Чинит текст PDF, где cp1251 прочитан как latin-1 («Ïëàí ïîòîëêîâ»)."""
+    if not text:
+        return text
+    cyr = len(re.findall(r"[А-Яа-яЁё]", text))
+    lat = len(re.findall(r"[À-ÿ]", text))
+    if lat < 1 or lat <= cyr:
+        return text
+    best = text
+    best_score = cyr
+    for source_encoding in ("latin-1", "cp1252"):
+        try:
+            candidate = text.encode(source_encoding, "ignore").decode("cp1251", "ignore")
+        except Exception:
+            continue
+        score = len(re.findall(r"[А-Яа-яЁё]", candidate))
+        lat_after = len(re.findall(r"[À-ÿ]", candidate))
+        if score > best_score and lat_after < lat:
+            best, best_score = candidate, score
+    return best
+
+
+SHEET_TITLE_RULES = [
+    ("plan_ceilings", (r"^план\s+потолк",)),
+    ("plan_flooring", (r"^план\s+напольных\s+покрытий", r"^план\s+пола\b.*напольн")),
+    ("plan_lighting_control", (
+        r"^план[-\s]?схема\s+привязки\s+светильников",
+        r"^план\s+разбивки\s+светильников",
+        r"^план\s+управления\s+освет",
+        r"^план\s+выключател",
+    )),
+    ("track_lights", (
+        r"^план\s+расстановки\s+осветительных",
+        r"^план\s+расположения\s+светильников",
+        r"^план\s+размещения\s+светильников",
+        r"^план\s+привязки\s+осветительных",
+    )),
+    ("plan_sockets", (
+        r"^план\s+(?:расположения|размещения|расстановки)\s+розеток",
+        r"^план\s+розеток",
+    )),
+    ("plan_electric", (
+        r"^план\s+размещения\s+электрооборудования",
+        r"^совмещ[её]нный\s+план\s+электро",
+    )),
+    ("plan_development", (r"^план\s+разверток",)),
+    ("development", (r"^развертк[аи]\s+стен", r"^развертка\s+плитки", r"^развертки\b")),
+    ("plan_partitions", (r"^план\s+монтажа", r"^план\s+монтируемых\s+перегородок")),
+    ("plan_doors", (
+        r"^план\s+(?:и\s+размеры\s+)?дверн",
+        r"^план\s+дверей",
+        r"^спецификация\s+(?:внутренних\s+)?дверей",
+    )),
+    ("plan_plumbing", (
+        r"^план[-\s]?схема\s+.*т[её]плых\s+пол",
+        r"^план\s+т[её]плого\s+пола",
+        r"^план\s+(?:размещения|расстановки)\s+сантехническ",
+        r"^план\s+расположения\s+отопительных",
+        r"^план\s+точек\s+воды",
+        r"^план[-\s]?схема\s+.*отоплен",
+    )),
+    ("plan_general", (
+        r"^планировочное\s+решение",
+        r"^план\s+(?:с\s+)?расстановк(?:ой|и)\s+мебели",
+    )),
+]
+
+
 def classify_sheet(text: str) -> str:
-    """Определяет вид работ листа по заголовку (последняя строка)."""
-    lines = [l.strip() for l in text.split("\n") if l.strip()]
-    tail = next((line for line in reversed(lines) if not line.isdigit()), "")
-    t = tail.lower()
-    if "план потолков" in t:
-        return "plan_ceilings"
-    if "привязки осветительных" in t or "осветительных приборов" in t:
-        return "track_lights"
-    if "управления осветительными" in t:
-        return "plan_lighting_control"
-    if "розеток" in t:
-        return "plan_sockets"
-    if "совмещённый план электро" in t or "электрооборудовани" in t:
-        return "plan_electric"
-    if "план разверток" in t:
-        return "plan_development"
-    if "развертки" in t:
-        return "development"
-    if "перегородок" in t:
-        return "plan_partitions"
-    if "напольных покрытий" in t:
-        return "plan_flooring"
-    if "план дверей" in t:
-        return "plan_doors"
-    if "точек воды" in t or "топления" in t:
-        return "plan_plumbing"
-    if "планировочное решение" in t:
-        return "plan_general"
+    """Определяет вид листа по заголовкам, а не только по последней строке."""
+    text = fix_pdf_text(text or "")
+    lines = [re.sub(r"\s+", " ", line.strip()) for line in text.splitlines() if line.strip()]
+    if not lines:
+        return "other"
+    low_all = "\n".join(lines).lower()
+    # Титульные листы и ведомости чертежей содержат названия всех листов —
+    # их нельзя классифицировать по упоминаниям в таблице.
+    if ("ведомость чертежей" in low_all or "состав проекта" in low_all) and "экспликац" not in low_all:
+        return "other"
+    counts: dict[str, int] = {}
+    for line in lines:
+        normalized = line.lower().replace("ё", "е")
+        if len(normalized) > 140:
+            continue
+        counts[normalized] = counts.get(normalized, 0) + 1
+    for kind, patterns in SHEET_TITLE_RULES:
+        for line, occurrences in counts.items():
+            if not any(re.search(pattern, line) for pattern in patterns):
+                continue
+            # Заголовок на чертеже обычно повторяется в штампе или набран капсом.
+            if occurrences >= 2 or line.isupper() or len(line) <= 60:
+                return kind
     return "other"
 
 
@@ -110,6 +174,8 @@ LEGEND_KEYS = {
     "ниша": "niche",
     "реечный потолок": "slat_ceiling",
     "реечн": "slat_ceiling",
+    "потолок натяжн": "stretch_ceiling",
+    "выравнивание потолка": "leveling",
     "потолок гкл": "ceiling",
     "гкл": "ceiling",
 }
@@ -129,7 +195,7 @@ def parse_color_legend(page) -> list[dict]:
     for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES).get("blocks", []):
         for line in block.get("lines", []):
             for span in line.get("spans", []):
-                txt = span["text"].strip()
+                txt = fix_pdf_text(span["text"]).strip()
                 if not txt:
                     continue
                 low = txt.lower()
@@ -145,11 +211,21 @@ def parse_color_legend(page) -> list[dict]:
     if not spans:
         return legend
 
+    # 1b) Площади из легенды: «56,0 м2», «72,31 м2» на той же строке.
+    legend_words = []
+    try:
+        for word in page.get_text("words"):
+            wtxt = fix_pdf_text(word[4]).strip()
+            wr = pymupdf.Rect(word[:4])
+            legend_words.append((wtxt, wr))
+    except Exception:
+        legend_words = []
+
     # 2) Собираем цветные маркеры (заливки и strokes) на листе
     markers = []
     for path in page.get_drawings():
         r = path["rect"]
-        if r.width > 45 or r.height > 25:
+        if r.width > 90 or r.height > 45:
             continue
         color = path.get("fill") or path.get("color")
         if color and color not in ((1.0, 1.0, 1.0), (0.0, 0.0, 0.0),
@@ -167,12 +243,25 @@ def parse_color_legend(page) -> list[dict]:
             if d < best_d:
                 best_d, best, best_rect = d, color, mrect
         if best is not None and best_d <= 20:
+            area_m2 = None
+            # Ищем «число м2» справа на той же высоте, что и название материала.
+            row_words = [
+                (wtxt, wr) for wtxt, wr in legend_words
+                if abs((wr.y0 + wr.y1) / 2 - (rect.y0 + rect.y1) / 2) <= 10
+                and wr.x0 >= rect.x0 - 2
+            ]
+            row_words.sort(key=lambda item: item[1].x0)
+            row_text = " ".join(wtxt for wtxt, _ in row_words)
+            am = re.search(r"(\d+(?:[.,]\d+)?)\s*м\s*2", row_text, re.I)
+            if am:
+                area_m2 = _to_float(am.group(1))
             legend.append({
                 "name": txt,
                 "kind": kind,
                 "color_rgb": list(best),
                 "distance": round(best_d, 1),
                 "marker_rect": list(best_rect),
+                "area_m2": area_m2,
             })
     return legend
 
@@ -251,7 +340,7 @@ def propose_rectangular_corners(page, shapes, openings, page_number):
     lines = []
     for block in blocks["blocks"]:
         for line in block.get("lines", []):
-            text = "".join(span["text"] for span in line.get("spans", [])).strip()
+            text = fix_pdf_text("".join(span["text"] for span in line.get("spans", []))).strip()
             lines.append((text, pymupdf.Rect(line["bbox"])))
     proposals = []
     for polygon in shapes:
@@ -287,13 +376,21 @@ def propose_rectangular_corners(page, shapes, openings, page_number):
 
 def extract_ceiling_zones(page, page_number=None) -> dict:
     legend = parse_color_legend(page)
-    # Only the exact table rows define the material colors for this sheet.
-    swatches = {
-        e["name"].strip().casefold(): e for e in legend
-        if e["name"].strip().casefold() in {"потолок гкл", "ниша в потолке гкл"}
-    }
-    ceiling = swatches.get("потолок гкл")
-    niche = swatches.get("ниша в потолке гкл")
+    # Свотчи берём по смыслу строки легенды: «Потолок из ГКЛ…», «Потолок ГКЛ».
+    ceiling = None
+    niche = None
+    for entry in legend:
+        name = entry["name"].strip().casefold()
+        if ceiling is None and (
+            entry.get("kind") == "ceiling"
+            or ("потолок" in name and "гкл" in name and "натяж" not in name)
+        ):
+            ceiling = entry
+        if niche is None and (
+            entry.get("kind") in ("niche", "niche_light")
+            or ("ниша" in name and ("гкл" in name or "потол" in name))
+        ):
+            niche = entry
     warnings = []
     shapes = []
     openings = []
@@ -315,11 +412,16 @@ def extract_ceiling_zones(page, page_number=None) -> dict:
                 target.append(polygon)
             break
     outline = unary_union(shapes).difference(unary_union(openings))
-    scale = _detect_scale(page)
+    scale = _detect_scale(page, legend)
     if skipped:
         warnings.append(f"Пропущено неподдерживаемых заливок: {skipped}.")
-    if outline.is_empty or not scale:
-        warnings.append("Не удалось определить контур ГКЛ или масштаб.")
+    if outline.is_empty:
+        if ceiling is None:
+            warnings.append("На листе нет зоны ГКЛ в легенде (потолок другого типа).")
+        else:
+            warnings.append("Не удалось определить контур ГКЛ.")
+    if not scale:
+        warnings.append("Не удалось определить масштаб.")
     return {
         "area_pt2": outline.area, "boundary_pt": outline.length,
         "scale_pt_per_mm": scale, "geometry": mapping(outline),
@@ -328,13 +430,51 @@ def extract_ceiling_zones(page, page_number=None) -> dict:
     }
 
 
-def _detect_scale(page) -> float:
-    """Определяет масштаб чертежа (pt/мм) по размерным линиям.
+def _scale_from_legend(page, legend) -> float:
+    """Масштаб по площадям из легенды: площадь полигона (pt²) / площадь (м²)."""
+    estimates: list[tuple[float, float]] = []
+    for entry in legend or []:
+        area_m2 = entry.get("area_m2")
+        if not area_m2 or area_m2 <= 0:
+            continue
+        color = tuple(round(value, 3) for value in entry["color_rgb"])
+        marker_rect = entry.get("marker_rect")
+        geoms = []
+        for path in page.get_drawings():
+            fill = path.get("fill")
+            if not fill:
+                continue
+            if tuple(round(value, 3) for value in fill) != color:
+                continue
+            if marker_rect and list(path["rect"]) == marker_rect:
+                continue
+            polygon = _fill_geometry(path)
+            if polygon is not None and not polygon.is_empty and polygon.area > 0:
+                geoms.append(polygon)
+        if not geoms:
+            continue
+        total_pt2 = unary_union(geoms).area
+        if total_pt2 <= 0:
+            continue
+        scale = math.sqrt(total_pt2 / (area_m2 * 1_000_000))
+        if 0.01 <= scale <= 0.5:
+            estimates.append((area_m2, scale))
+    if not estimates:
+        return 0.0
+    # Самая большая площадь даёт наименьшую относительную погрешность.
+    estimates.sort(key=lambda item: item[0], reverse=True)
+    return round(estimates[0][1], 5)
 
-    Размерные линии — чёрные или магентовые. Текст размеров — числовые
-    значения в мм. Сопоставляем длину линии и текст по координатам,
-    выбираем самый частый (модальный) коэффициент pt/мм.
+
+def _detect_scale(page, legend=None) -> float:
+    """Определяет масштаб чертежа (pt/мм).
+
+    Сначала по площадям легенды (площадь заливки в pt² против м² из таблицы),
+    затем резерв — по размерным линиям.
     """
+    legend_scale = _scale_from_legend(page, legend or [])
+    if legend_scale:
+        return legend_scale
     # Горизонтальные и вертикальные размерные линии (чёрные или магентовые)
     lines = []
     for path in page.get_drawings():
@@ -542,6 +682,67 @@ def extract_rooms(text: str) -> list[dict]:
     return out
 
 
+def extract_rooms_from_page(page) -> list[dict]:
+    """Извлекает помещения из таблицы «Экспликация» по координатам ячеек."""
+    rooms: list[dict] = []
+    try:
+        tables = page.find_tables()
+    except Exception:
+        return rooms
+    for table in getattr(tables, "tables", []):
+        try:
+            rows = table.extract() or []
+        except Exception:
+            continue
+        name_col = None
+        area_col = None
+        header_idx = None
+        cleaned = []
+        for row in rows:
+            cells = [fix_pdf_text(cell).strip() if isinstance(cell, str) else "" for cell in row]
+            cleaned.append(cells)
+        for ri, cells in enumerate(cleaned):
+            for ci, cell in enumerate(cells):
+                low = cell.lower()
+                if "наименование" in low:
+                    name_col = ci
+                if "площад" in low:
+                    area_col = ci
+            if name_col is not None and area_col is not None:
+                header_idx = ri
+                break
+        if header_idx is None or name_col is None or area_col is None:
+            continue
+        for cells in cleaned[header_idx + 1:]:
+            if max(name_col, area_col) >= len(cells):
+                continue
+            name = cells[name_col]
+            area_cell = cells[area_col]
+            if not name or not area_cell:
+                continue
+            if re.search(r"общая\s+площадь|итого", name, re.I):
+                continue
+            m = re.search(r"\d+(?:[.,]\d+)?", area_cell)
+            if not m:
+                continue
+            if not re.search(r"[А-Яа-яЁёA-Za-z]", name):
+                continue
+            if re.search(r"общая\s+площадь|итого|экспликац", name, re.I):
+                continue
+            if _is_annotation(name) or name.strip() == "№":
+                continue
+            rooms.append({"name": name.strip(), "area_m2": _to_float(m.group(0))})
+    seen: set[tuple[str, float]] = set()
+    out: list[dict] = []
+    for room in rooms:
+        key = (room["name"].lower(), round(room["area_m2"], 2))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(room)
+    return out
+
+
 def extract_dimensions(text: str) -> list[int]:
     """Извлекает разметочные размеры (мм): 600, 830, 1525..."""
     dims = [int(x) for x in re.findall(r"(?<![\d.,])(\d{3,4})(?![\d.,])", text)]
@@ -614,19 +815,22 @@ def parse_pdf(data: bytes) -> Project:
     schedules = []
 
     for idx, page in enumerate(mupdf_doc, start=1):
-        text = page.get_text()
+        text = fix_pdf_text(page.get_text())
         kind = classify_sheet(text)
         proj.sheets.append({"page": idx, "kind": kind, "title": _title_of(text)})
 
-        if kind == "plan_doors" or re.search(r"спецификация дверей", text, re.I):
+        if kind == "plan_doors" or re.search(r"спецификация\s+(?:внутренних\s+)?дверей", text, re.I):
             lengths = hidden_door_specification(text)
             schedules.append(lengths)
             if lengths is not None:
                 proj.door_specification_pages.append(idx)
 
         if kind == "plan_ceilings":
-            # Авторитетный источник зон потолков
-            rooms = extract_rooms(reader.pages[idx - 1].extract_text() or text)
+            # Авторитетный источник зон потолков: сначала таблица по координатам,
+            # затем текстовый разбор как резерв.
+            rooms = extract_rooms_from_page(mupdf_doc[idx - 1])
+            if not rooms:
+                rooms = extract_rooms(fix_pdf_text(reader.pages[idx - 1].extract_text() or "") or text)
             if rooms:
                 for r in rooms:
                     r["page"] = idx
